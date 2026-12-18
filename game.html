@@ -1,0 +1,3277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>马克思主义基本原理课堂互动游戏（教师备课 / 扫码闯关 / 学情看板）</title>
+<style>
+  :root {
+    --bg-dark: #faf7f2;
+    --bg-panel: #ffffff;
+    --bg-card: #ffffff;
+    --bg-input: #fdfbf8;
+    --border: #e6ddd3;
+    --border-bright: #d8cbbd;
+    --primary: #9e1f24;
+    --primary-dark: #7d151a;
+    --primary-soft: #b92b2f;
+    --primary-dim: rgba(158, 31, 36, 0.08);
+    --amber: #b8862e;
+    --amber-dim: rgba(184, 134, 46, 0.12);
+    --emerald: #157347;
+    --emerald-dim: rgba(21, 115, 71, 0.10);
+    --rose: #c62828;
+    --rose-dim: rgba(198, 40, 40, 0.10);
+    --violet: #7c3f49;
+    --violet-dim: rgba(124, 63, 73, 0.10);
+    --text-main: #26211e;
+    --text-sub: #5f544c;
+    --text-muted: #84776d;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --serif: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", "PingFang SC", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--sans);
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    min-height: 100vh;
+    line-height: 1.65;
+  }
+
+  /* Topbar */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px);
+    border-top: 3px solid var(--primary);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .topbar-inner {
+    max-width: 1160px; margin: 0 auto;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: linear-gradient(140deg, var(--primary-soft), var(--primary-dark));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 19px; font-family: var(--serif); font-weight: 700; color: #fff;
+    box-shadow: 0 4px 12px rgba(158, 31, 36, 0.22);
+  }
+  .brand h1 { font-family: var(--serif); font-size: 18px; font-weight: 700; color: var(--primary-dark); }
+  .brand p { font-size: 11.5px; color: var(--amber); font-weight: 600; letter-spacing: 0.6px; }
+
+  .nav-pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .btn {
+    cursor: pointer; border: 1px solid var(--border-bright);
+    background: #ffffff; color: var(--text-main);
+    padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 600;
+    transition: all 0.16s; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { border-color: var(--primary); color: var(--primary); transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+  .btn-primary {
+    background: linear-gradient(115deg, var(--primary-dark), var(--primary-soft));
+    border-color: var(--primary); color: #fff;
+    box-shadow: 0 3px 10px rgba(158, 31, 36, 0.18);
+  }
+  .btn-primary:hover { filter: brightness(1.06); color: #fff; }
+  .btn-emerald { background: #157347; border-color: #157347; color: #fff; }
+  .btn-emerald:hover { background: #115e3a; color: #fff; }
+  .btn-amber { background: var(--amber-dim); border-color: rgba(184, 134, 46, 0.45); color: #7c5612; }
+  .btn-amber:hover { background: rgba(184, 134, 46, 0.22); color: #5c3d08; }
+  .btn-rose { background: var(--rose-dim); border-color: rgba(198, 40, 40, 0.35); color: var(--rose); }
+  .btn-rose:hover { background: rgba(198, 40, 40, 0.18); color: #8e1717; }
+  .btn-active { background: var(--primary-dim); border-color: var(--primary); color: var(--primary-dark); }
+  .btn-lg { padding: 11px 22px; font-size: 14.5px; border-radius: 10px; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+    background: var(--bg-input); border: 1px solid var(--border); color: var(--text-sub);
+  }
+  .pill strong { color: var(--primary-dark); }
+
+  /* Container & Views */
+  .container { max-width: 1160px; margin: 22px auto 60px; padding: 0 20px; }
+  .view { display: none; animation: fadeIn 0.22s ease; }
+  .view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Panels & Layout */
+  .panel {
+    background: var(--bg-panel); border: 1px solid var(--border);
+    border-radius: 14px; padding: 24px; margin-bottom: 18px;
+    box-shadow: 0 6px 22px rgba(122, 28, 32, 0.045);
+  }
+  .panel-header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+  }
+  .panel-title {
+    font-family: var(--serif); font-size: 18px; font-weight: 700; color: var(--primary-dark);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .panel-sub { font-size: 13px; color: var(--text-sub); margin-top: 3px; }
+
+  .grid-studio { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 20px; align-items: start; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 900px) { .grid-studio, .grid-2 { grid-template-columns: 1fr; } }
+
+  /* Form Elements */
+  .form-group { margin-bottom: 15px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 600; color: #4a3f38; margin-bottom: 6px; }
+  .form-input, .form-select, .form-textarea {
+    width: 100%; padding: 10px 13px; border-radius: 9px;
+    background: var(--bg-input); border: 1px solid var(--border-bright);
+    color: var(--text-main); font-size: 13.5px; outline: none; font-family: var(--sans);
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--primary); background: #fff;
+    box-shadow: 0 0 0 3px rgba(158, 31, 36, 0.12);
+  }
+  .form-textarea { min-height: 72px; resize: vertical; }
+
+  .chip-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    cursor: pointer; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 600;
+    background: var(--bg-input); border: 1px solid var(--border-bright); color: var(--text-sub);
+    transition: all 0.15s;
+  }
+  .chip:hover { border-color: var(--primary); color: var(--primary); }
+  .chip.active { background: var(--primary-dim); border-color: var(--primary); color: var(--primary-dark); }
+
+  .knowledge-picker {
+    display: grid; gap: 8px; background: var(--bg-input);
+    border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+  }
+  .knowledge-picker label { color: var(--text-sub); font-size: 12px; margin: 4px 0 0; }
+  .knowledge-picker select { min-width: 0; }
+  .knowledge-preview {
+    border-left: 3px solid var(--primary); padding: 10px 14px;
+    background: var(--primary-dim); border-radius: 0 8px 8px 0;
+    font-size: 13px; overflow-wrap: anywhere;
+  }
+  .knowledge-preview strong { display: block; color: var(--primary-dark); margin-bottom: 4px; }
+  .knowledge-preview p { color: var(--text-main); margin: 4px 0; }
+  .knowledge-preview small { color: var(--text-sub); }
+
+  /* QR Card */
+  .qr-card {
+    background: #ffffff;
+    border: 1px solid var(--border); border-top: 3px solid var(--primary);
+    border-radius: 14px; padding: 22px; text-align: center;
+    box-shadow: 0 8px 24px rgba(122, 28, 32, 0.06);
+  }
+  .qr-frame {
+    display: inline-block; background: #ffffff; padding: 14px; border-radius: 12px;
+    border: 1px solid var(--border); margin: 14px 0;
+    box-shadow: 0 4px 16px rgba(122, 28, 32, 0.08);
+  }
+  .qr-frame canvas { display: block; }
+  .url-box {
+    background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 10px; font-family: var(--mono); font-size: 11.5px; color: var(--primary-dark);
+    word-break: break-all; text-align: left; margin: 10px 0; max-height: 68px; overflow-y: auto;
+  }
+  .summary-box {
+    text-align: left; background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: 10px; padding: 13px; margin-top: 12px; font-size: 12.5px; color: var(--text-sub);
+  }
+  .summary-box strong.sum-head { color: var(--primary-dark); display: block; margin-bottom: 5px; }
+
+  /* Student Game UI */
+  .stepper { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+  .step-pill {
+    flex: 1; min-width: 180px; padding: 10px 14px; border-radius: 10px;
+    background: #fff; border: 1px solid var(--border);
+    font-size: 13px; font-weight: 600; color: var(--text-sub);
+  }
+  .step-pill.active { border-color: var(--primary); color: var(--primary-dark); background: var(--primary-dim); }
+  .step-pill.done { border-color: var(--emerald); color: var(--emerald); background: var(--emerald-dim); }
+
+  .control-box {
+    background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: 10px; padding: 13px 15px; margin-bottom: 12px;
+  }
+  .control-head { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 600; margin-bottom: 6px; color: var(--text-main); }
+  .control-val { font-family: var(--mono); color: var(--primary); font-weight: 700; }
+  input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+  .hint { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+  .canvas-box {
+    background: #fffdf9; border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center;
+  }
+  .canvas-box canvas { width: 100%; max-width: 480px; height: auto; display: block; margin: 0 auto; }
+
+  .diag-box {
+    background: var(--amber-dim); border-left: 4px solid var(--amber);
+    border-radius: 0 10px 10px 0; padding: 12px 15px; font-size: 13.5px; color: var(--text-main); margin-top: 10px;
+  }
+  .diag-box.warn { background: var(--rose-dim); border-left-color: var(--rose); color: #7f1d1d; }
+
+  .q-card {
+    background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px; margin-bottom: 14px;
+  }
+  .q-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 12.5px; font-family: var(--mono); color: var(--text-sub); flex-wrap: wrap; gap: 8px; }
+  .tag { padding: 3px 10px; border-radius: 6px; font-weight: 600; font-size: 12px; background: var(--amber-dim); color: #7c5612; }
+  .tag-blue { background: var(--primary-dim); color: var(--primary-dark); }
+  .tag-green { background: var(--emerald-dim); color: var(--emerald); }
+  .tag-red { background: var(--rose-dim); color: var(--rose); }
+  .tag-violet { background: var(--violet-dim); color: var(--violet); }
+
+  .q-text { font-size: 16px; font-weight: 600; color: var(--text-main); margin-bottom: 16px; line-height: 1.75; }
+  .quote-box {
+    background: rgba(184, 134, 46, 0.08); border-left: 3px solid var(--amber);
+    padding: 10px 14px; border-radius: 0 8px 8px 0; margin-bottom: 14px;
+    font-size: 13.5px; color: #544021; font-style: italic;
+  }
+  .opts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 680px) { .opts-grid { grid-template-columns: 1fr; } }
+  .opt-btn {
+    cursor: pointer; background: #ffffff; border: 1px solid var(--border-bright);
+    border-radius: 10px; padding: 13px 15px; text-align: left; color: var(--text-main);
+    font-size: 14px; transition: all 0.15s; display: flex; gap: 10px; align-items: flex-start;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-dim); }
+  .opt-btn.selected { border-color: var(--primary); background: rgba(158, 31, 36, 0.14); color: var(--primary-dark); }
+  .opt-btn.correct { border-color: var(--emerald); background: var(--emerald-dim); color: #0f5132; }
+  .opt-btn.wrong { border-color: var(--rose); background: var(--rose-dim); color: #842029; }
+  .opt-btn:disabled { cursor: default; }
+
+  .feedback { margin-top: 14px; padding: 13px 15px; border-radius: 10px; font-size: 13.5px; display: none; line-height: 1.7; }
+  .feedback.show { display: block; }
+  .feedback.ok { background: var(--emerald-dim); border: 1px solid rgba(21, 115, 71, 0.35); color: #0f5132; }
+  .feedback.err { background: var(--rose-dim); border: 1px solid rgba(198, 40, 40, 0.35); color: #842029; }
+
+  .progress-track { width: 100%; height: 7px; background: var(--border); border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--amber)); transition: width 0.25s; }
+
+  /* KPIs & Tables */
+  .metrics-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+  @media (max-width: 720px) { .metrics-4 { grid-template-columns: repeat(2, 1fr); } }
+  .kpi { background: var(--bg-input); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .kpi-label { font-size: 12px; color: var(--text-sub); }
+  .kpi-val { font-size: 22px; font-weight: 800; font-family: var(--mono); margin-top: 4px; color: var(--text-main); }
+
+  .bar-row { display: grid; grid-template-columns: 220px 1fr 64px; gap: 12px; align-items: center; margin-bottom: 9px; font-size: 13px; }
+  @media (max-width: 640px) { .bar-row { grid-template-columns: 135px 1fr 54px; } }
+  .bar-track { height: 13px; background: #efe8df; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+  .bar-fill { height: 100%; border-radius: 999px; }
+
+  .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; background: #ffffff; }
+  th, td { padding: 10px 13px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; color: var(--text-main); }
+  th { background: #f6efe7; color: var(--primary-dark); font-size: 12.5px; font-weight: 700; }
+
+  /* Modals */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(38, 33, 30, 0.55); backdrop-filter: blur(4px);
+    z-index: 120; display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: #ffffff; border: 1px solid var(--border-bright); border-top: 3px solid var(--primary);
+    border-radius: 14px; width: 100%; max-width: 720px; max-height: 88vh;
+    display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 20px 50px rgba(38, 33, 30, 0.22);
+  }
+  .modal-head { padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .modal-body { padding: 18px 20px; overflow-y: auto; flex: 1; }
+
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; z-index: 200;
+    background: var(--primary-dark); border: 1px solid var(--amber); color: #fffaf3;
+    padding: 11px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
+    box-shadow: 0 10px 28px rgba(125, 21, 26, 0.3); display: none;
+  }
+  .toast.show { display: block; }
+
+  /* Embedded Mode inside index.html */
+  body.embedded-mode { min-height: auto; background: var(--bg-dark); }
+  body.embedded-mode .topbar,
+  body.embedded-mode #view-studio .grid-studio > .panel,
+  body.embedded-mode #view-studio .panel-header,
+  body.embedded-mode #view-studio .form-group,
+  body.embedded-mode #view-studio .grid-studio > .panel:not(.qr-card) { display: none !important; }
+  body.embedded-mode .container { margin: 4px auto 12px; padding: 4px 6px; }
+  body.embedded-mode #view-studio .grid-studio { display: block; }
+  body.embedded-mode #view-studio .qr-card { max-width: 680px; margin: 0 auto; }
+  body.embedded-mode #view-studio .qr-card > .tag { display: none; }
+  body.embedded-mode #view-studio .qr-card h3 { margin-top: 0 !important; }
+  body.embedded-mode #view-studio .qr-card .url-box { word-break: break-all; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-icon">理</div>
+      <div>
+        <h1>马克思主义基本原理互动课堂</h1>
+        <p>理论入专业 · 扫码闯关 · 原理沙盘 · 实时学情看板</p>
+      </div>
+    </div>
+    <div class="nav-pills" id="topNavPills">
+      <button class="btn btn-active" id="navStudioBtn" onclick="switchView('view-studio')">🛠️ 教师备课与二维码生成</button>
+      <button class="btn" id="navStudentBtn" onclick="openStudentEntry()">🎓 学生闯关端（试玩）</button>
+      <button class="btn btn-amber" id="navTeacherBtn" onclick="switchView('view-teacher')">👨‍🏫 实时学情看板</button>
+    </div>
+    <div class="nav-pills" id="studentStatusPills" style="display:none;">
+      <span class="pill">👤 <strong id="stuTopName">--</strong></span>
+      <span class="pill">🔥 连击 <strong id="stuTopCombo">0</strong></span>
+      <span class="pill">⏱️ <strong id="stuTopTimer">00:00</strong></span>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- ==================== VIEW 1: TEACHER STUDIO & GENERATOR ==================== -->
+  <section id="view-studio" class="view active">
+    <div class="grid-studio">
+      <!-- Left: Configurator -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">🎛️ 第一步：按本节课教学配置生成互动课堂</div>
+            <div class="panel-sub">紧扣 2023 版《马克思主义基本原理》与《马恩哲学原著英汉对照选读》，围绕本节课知识点开展互动学习；院系与具体专业已从首页自动带入，无需重复选择</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>1. 选择本节课核心知识点章节</label>
+          <div class="knowledge-picker">
+            <label for="chapterSelect">① 教材章节</label>
+            <select id="chapterSelect" class="form-select"></select>
+            <label for="sectionSelect">② 节 / 主题</label>
+            <select id="sectionSelect" class="form-select"></select>
+            <label for="pointSelect">③ 具体知识点</label>
+            <select id="pointSelect" class="form-select"></select>
+            <div id="knowledgePreview" class="knowledge-preview" aria-live="polite"></div>
+            <div class="hint">来自《马克思主义基本原理（2023年版）知识清单》：导论及七章，共288条。可选择整章、整节或单个知识点；选择后自动更新课堂内容与二维码。</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>2. 选择本节课教学侧重点（优先排列匹配的原有题型）</label>
+          <div class="chip-group" id="focusChips">
+            <button class="chip active" data-val="sandbox">沙盘</button>
+            <button class="chip" data-val="classic">概念辨析</button>
+            <button class="chip" data-val="exam">易错题速通</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>3. 教师自定义本课重点提示（将显示在学生签到页与任务栏中）</label>
+          <input type="text" id="inpTeacherNote" class="form-input" value="" placeholder="输入本节课希望学生特别关注的思考题或重点...">
+        </div>
+
+        <div class="form-group">
+          <label>4. （可选）追加 1 道老师临时自拟课堂思考选择题</label>
+          <div style="display:grid;gap:8px;background:var(--bg-input);padding:12px;border-radius:10px;border:1px solid var(--border);">
+            <input type="text" id="customQStem" class="form-input" placeholder="留空则不追加；例如：结合本专业实训，谈谈为什么说实践是检验真理的唯一标准？">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <input type="text" id="customOptA" class="form-input" placeholder="选项A（设为正确答案）">
+              <input type="text" id="customOptB" class="form-input" placeholder="选项B（干扰项）">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>5. 扫码访问的基准网址（决定二维码指向哪里）</label>
+          <input type="text" id="inpBaseUrl" class="form-input" placeholder="部署后自动获取；本地打开时可填入校园网IP或公网链接，如 https://your-site.netlify.app/index.html">
+          <div class="hint" id="baseUrlHint">检测到本地文件模式：若需手机直接扫码进入，请将本 HTML 放入校园网/静态托管，并把网址填在上方即可生成真实扫码入口。</div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+          <button class="btn btn-primary btn-lg" id="generateBtn">✨ 一键生成本课小游戏 &amp; 更新二维码</button>
+          <button class="btn btn-emerald btn-lg" id="launchPreviewBtn">🚀 立即以学生视角试玩</button>
+        </div>
+      </div>
+
+      <!-- Right: Live QR & Summary -->
+      <div class="qr-card">
+        <span class="tag tag-blue">纯离线内置 QR 码引擎</span>
+        <h3 style="margin-top:10px;font-size:18px;color:var(--primary-dark);font-family:var(--serif);" id="qrTitle">本节课知识点 × 首页所选院系专业</h3>
+        <p style="font-size:12.5px;color:var(--text-sub);margin-top:4px;" id="qrSub">模式：沙盘</p>
+
+        <div class="qr-frame">
+          <canvas id="qrCanvas" width="220" height="220"></canvas>
+        </div>
+
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px;">
+          <button class="btn btn-primary" id="fullscreenQrBtn">🖥️ 全屏投屏二维码</button>
+          <button class="btn" id="copyLinkBtn">📋 复制学生直达链接</button>
+        </div>
+
+        <div class="url-box" id="generatedUrlBox">生成中...</div>
+
+        <div class="summary-box">
+          <strong class="sum-head">📌 本课自动装配清单：</strong>
+          <div id="assemblySummary"></div><div id="classroomInfo" style="margin-top:12px;color:var(--text-sub);">正在准备课堂编号…</div><button class="btn" id="newClassroomBtn" style="margin-top:8px;">开启新课堂（生成新二维码）</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 2: STUDENT SIGN-IN ==================== -->
+  <section id="view-signin" class="view">
+    <div style="max-width:620px;margin:10px auto;">
+      <div class="panel" style="border-top:3px solid var(--primary);box-shadow:0 10px 28px rgba(158,31,36,0.08);">
+        <div style="text-align:center;margin-bottom:20px;">
+          <span class="tag tag-blue" id="signInBadge">马克思主义基本原理课堂</span>
+          <h2 style="font-size:22px;color:var(--primary-dark);font-family:var(--serif);margin:10px 0 6px;" id="signInTitle">欢迎进入马原互动实验室</h2>
+          <p style="font-size:13.5px;color:var(--text-sub);" id="signInNote"></p>
+        </div>
+
+        <div class="form-group">
+          <label>学生姓名 *</label>
+          <input type="text" id="stuName" class="form-input" placeholder="请输入你的真实姓名">
+        </div>
+        <div class="form-group">
+          <label>学号 *</label>
+          <input type="text" id="stuSid" class="form-input" placeholder="例如：202403108">
+        </div>
+        <div class="form-group">
+          <label>专业与班级 *</label>
+          <input type="text" id="stuCls" class="form-input" placeholder="例如：机械241班">
+        </div>
+        <div id="signInErr" style="color:var(--rose);font-size:13px;margin-bottom:10px;display:none;">请完整填写姓名、学号和班级！</div>
+
+        <button class="btn btn-primary btn-lg" id="beginChallengeBtn" style="width:100%;justify-content:center;">
+          🚀 签到并开启本课互动挑战
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 3: STUDENT GAME ==================== -->
+  <section id="view-game" class="view">
+    <div class="stepper">
+      <div class="step-pill active" id="st1">① 互动沙盘 (20分)</div>
+      <div class="step-pill" id="st2">② 定制原理闯关挑战 (80分)</div>
+      <div class="step-pill" id="st3">③ 个人报告与提交老师</div>
+    </div>
+
+    <!-- Stage 1: Dynamic Sandbox -->
+    <div id="game-stage-1">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title" id="sbTitle">🔬 互动沙盘</div>
+            <div class="panel-sub" id="sbSub">拖动参数观察哲学与经济学规律的动态演化</div>
+          </div>
+          <button class="btn btn-amber" id="sbPresetBtn">⚡ 一键触发典型临界工况</button>
+        </div>
+
+        <div id="sourceLearningCard" class="knowledge-preview" style="display:none;"></div>
+        <div class="grid-2" id="sandboxGrid">
+          <div>
+            <div id="sbControls"></div>
+            <div class="diag-box" id="sbDiag"></div>
+          </div>
+          <div>
+            <div class="canvas-box">
+              <div style="font-size:12px;color:var(--text-sub);margin-bottom:6px;font-family:var(--mono);" id="sbCanvasTitle">实时仿真曲线</div>
+              <canvas id="sbCanvas" width="460" height="230"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title" id="sbCheckTitle">✅ 第一关诊断题（20分，作答后解锁第二关）</div>
+        </div>
+        <div class="q-text" id="sbCheckStem"></div>
+        <div class="opts-grid" id="sbCheckOpts"></div>
+        <div class="feedback" id="sbCheckFb"></div>
+        <div style="margin-top:14px;text-align:right;">
+          <button class="btn btn-primary btn-lg" id="toStage2Btn" style="display:none;">进入第二关：定制原理闯关 →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stage 2: Dynamic Quiz -->
+    <div id="game-stage-2" style="display:none;">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title" id="quizStageTitle">🎯 第二关：专业场景与马原核心原理闯关</div>
+            <div class="panel-sub" id="quizStageSub">共 8 题（每题 10 分，答对触发连击激励）</div>
+          </div>
+          <span class="pill">进度：<strong id="qProgTxt">1 / 8</strong></span>
+        </div>
+
+        <div class="progress-track"><div class="progress-fill" id="qProgBar" style="width:12%;"></div></div>
+
+        <div class="q-card">
+          <div class="q-meta">
+            <span class="tag" id="qTypeBadge">单选题</span>
+            <span class="tag tag-violet" id="qTopicBadge">核心考点</span>
+          </div>
+          <div class="quote-box" id="qQuoteBox" style="display:none;"></div>
+          <div class="q-text" id="qStemText"></div>
+          <div class="opts-grid" id="qOptsGrid"></div>
+          <div style="margin-top:12px;">
+            <button class="btn btn-primary" id="qSubmitMultiBtn" style="display:none;">确认提交多选</button>
+          </div>
+          <div class="feedback" id="qFeedbackBox"></div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <button class="btn" id="backToSbBtn">← 回看实验沙盘</button>
+          <button class="btn btn-primary" id="qNextBtn" style="display:none;">下一题 →</button>
+          <button class="btn btn-emerald btn-lg" id="qFinishBtn" style="display:none;">🏁 交卷并生成成绩回执</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 4: STUDENT RESULT ==================== -->
+  <section id="view-result" class="view">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">🏆 闯关完成！你的学情报告已生成</div>
+          <div class="panel-sub" id="resHeaderLine"></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-amber" id="resGoTeacherBtn" onclick="switchView('view-teacher')">👨‍🏫 查看教师看板</button>
+          <button class="btn" onclick="openStudentEntry()">↻ 下一位学生签到</button>
+        </div>
+      </div>
+
+      <div class="metrics-4">
+        <div class="kpi"><div class="kpi-label">综合得分（满分100）</div><div class="kpi-val" style="color:var(--emerald);" id="resTotalScore">0</div></div>
+        <div class="kpi"><div class="kpi-label">获得课堂思辨称号</div><div class="kpi-val" style="color:var(--primary);font-size:16px;" id="resTitleRank">--</div></div>
+        <div class="kpi"><div class="kpi-label">最高连击数</div><div class="kpi-val" style="color:var(--amber);" id="resMaxCombo">0</div></div>
+        <div class="kpi"><div class="kpi-label">作答用时</div><div class="kpi-val" id="resDuration">00:00</div></div>
+      </div>
+
+      <div style="background:var(--bg-input);border:1px dashed var(--primary);border-radius:12px;padding:15px;margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <div>
+            <strong style="color:var(--primary-dark);font-size:14px;">📡 成绩同步状态与备用回执码</strong>
+            <div style="font-size:12px;color:var(--text-sub);">正常提交后教师看板自动更新，无需发送回执；同步失败时可重试或交给老师回执码。</div>
+          </div>
+          <button class="btn btn-primary" id="copyStuReceiptBtn">📋 一键复制回执码</button>
+        </div>
+        <div id="cloudSubmitStatus" role="status" style="font-size:13px;margin-bottom:8px;color:var(--text-sub);"></div><button class="btn btn-amber" id="retryCloudBtn" style="display:none;margin-bottom:8px;">重试同步成绩</button><textarea id="stuReceiptArea" class="form-textarea" style="font-family:var(--mono);font-size:11.5px;color:var(--primary-dark);" readonly></textarea>
+      </div>
+
+      <div id="resDetailCards"></div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 5: TEACHER ANALYTICS DASHBOARD ==================== -->
+  <section id="view-teacher" class="view">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">👨‍🏫 教师实时学情监控大屏</div>
+          <div class="panel-sub">掌握学生课堂参与度、各章节/专业平均分、知识点薄弱项预警与逐题作答明细</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" id="refreshCloudBtn">↻ 立即刷新</button><button class="btn" onclick="openModal('importModal')">📥 批量导入学生回执码</button>
+          <button class="btn btn-emerald" id="exportCsvBtn">📊 导出成绩单 (Excel/CSV)</button>
+          <button class="btn btn-amber" id="genDemoBtn">🧪 生成模拟班级数据</button>
+          <button class="btn btn-rose" id="clearAllBtn">🗑️ 清空本地记录</button>
+        </div>
+      </div>
+
+      <div id="cloudDashboardStatus" role="status" style="font-size:13px;margin-bottom:14px;color:var(--text-sub);">正在连接课堂成绩服务…</div>
+      <div class="metrics-4">
+        <div class="kpi"><div class="kpi-label">已提交学生数</div><div class="kpi-val" style="color:var(--primary);" id="tStatCount">0 人</div></div>
+        <div class="kpi"><div class="kpi-label">全班平均分</div><div class="kpi-val" style="color:var(--emerald);" id="tStatAvg">0.0</div></div>
+        <div class="kpi"><div class="kpi-label">优良率 (≥80分)</div><div class="kpi-val" style="color:var(--amber);" id="tStatGood">0%</div></div>
+        <div class="kpi"><div class="kpi-label">最薄弱考点预警</div><div class="kpi-val" style="color:var(--rose);font-size:14.5px;line-height:1.4;" id="tStatWeak">暂无数据</div></div>
+      </div>
+
+      <div style="margin-bottom:20px;">
+        <div style="font-size:14.5px;font-weight:700;color:var(--primary-dark);margin-bottom:10px;">📈 知识点全班正确率热力分布（低于 60% 自动标红）</div>
+        <div id="tTopicChart" style="background:var(--bg-input);border:1px solid var(--border);border-radius:12px;padding:15px;"></div>
+      </div>
+
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+          <div style="font-size:14.5px;font-weight:700;color:var(--primary-dark);">📋 学生课堂作答明细</div>
+          <input type="text" id="tSearchInp" class="form-input" style="max-width:250px;padding:7px 12px;" placeholder="搜索姓名 / 学号 / 专业 / 章节...">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>提交时间</th><th>学号</th><th>姓名</th><th>班级</th><th>对应课程主题</th><th>第一关</th><th>总分</th><th>用时</th><th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="tTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Modal: Fullscreen QR for Classroom Projector -->
+<div class="modal-bg" id="qrModal">
+  <div class="modal" style="max-width:520px;text-align:center;">
+    <div class="modal-head">
+      <div class="panel-title">🖥️ 课堂大屏扫码进入</div>
+      <button class="btn" onclick="closeModal('qrModal')">退出全屏</button>
+    </div>
+    <div class="modal-body" style="padding:28px;">
+      <h2 style="color:var(--primary-dark);font-family:var(--serif);font-size:21px;margin-bottom:6px;" id="modalQrTitle"></h2>
+      <p style="color:var(--primary);font-size:14px;margin-bottom:16px;" id="modalQrSub"></p>
+      <div class="qr-frame" style="padding:18px;">
+        <canvas id="qrCanvasBig" width="320" height="320"></canvas>
+      </div>
+      <p style="color:var(--text-sub);font-size:13px;margin-top:12px;">请打开微信 / 手机浏览器扫描上方二维码，签到后即可开始本课互动挑战</p>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Batch Import Receipts -->
+<div class="modal-bg" id="importModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="panel-title">📥 批量导入学生成绩回执码</div>
+      <button class="btn" onclick="closeModal('importModal')">关闭</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:var(--text-sub);margin-bottom:10px;">将学生发在班级群的回执码（以 <code style="color:var(--primary);">MARX_ENG:</code> 开头，支持多条换行粘贴）粘贴到下方：</p>
+      <textarea id="importArea" class="form-textarea" style="min-height:140px;font-family:var(--mono);font-size:12px;" placeholder="MARX_ENG:eyJuYW1lIjoi..."></textarea>
+      <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;">
+        <button class="btn btn-primary" id="doImportBtn">解析并汇总至看板</button>
+        <span id="importMsg" style="font-size:13px;color:var(--emerald);"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Inspect Student Detail -->
+<div class="modal-bg" id="detailModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="panel-title" id="detailTitle">学生答卷明细</div>
+      <button class="btn" onclick="closeModal('detailModal')">关闭</button>
+    </div>
+    <div class="modal-body" id="detailBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toastBox">操作成功</div>
+
+<script src="/knowledge.js"></script>
+<script>
+/* ============================================================================
+   1. PURE OFFLINE QR CODE GENERATOR (ZERO EXTERNAL DEPENDENCIES)
+   Supports UTF-8 Byte Mode, Auto Version 1-14, ECC Level L, Canvas Render
+============================================================================ */
+const MiniQR = (function(){
+ const modules={"./QR8bitByte":function(module,exports,require){
+var QRMode = require('./QRMode');
+
+function QR8bitByte(data) {
+	this.mode = QRMode.MODE_8BIT_BYTE;
+	this.data = data;
+}
+
+QR8bitByte.prototype = {
+
+	getLength : function() {
+		return this.data.length;
+	},
+	
+	write : function(buffer) {
+		for (var i = 0; i < this.data.length; i++) {
+			// not JIS ...
+			buffer.put(this.data.charCodeAt(i), 8);
+		}
+	}
+};
+
+module.exports = QR8bitByte;
+
+},
+"./QRBitBuffer":function(module,exports,require){
+function QRBitBuffer() {
+	this.buffer = [];
+	this.length = 0;
+}
+
+QRBitBuffer.prototype = {
+
+	get : function(index) {
+		var bufIndex = Math.floor(index / 8);
+		return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+	},
+	
+	put : function(num, length) {
+		for (var i = 0; i < length; i++) {
+			this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+		}
+	},
+	
+	getLengthInBits : function() {
+		return this.length;
+	},
+	
+	putBit : function(bit) {
+	
+		var bufIndex = Math.floor(this.length / 8);
+		if (this.buffer.length <= bufIndex) {
+			this.buffer.push(0);
+		}
+	
+		if (bit) {
+			this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+		}
+	
+		this.length++;
+	}
+};
+
+module.exports = QRBitBuffer;
+
+},
+"./QRErrorCorrectLevel":function(module,exports,require){
+module.exports = {
+	L : 1,
+	M : 0,
+	Q : 3,
+	H : 2
+};
+
+
+},
+"./QRMaskPattern":function(module,exports,require){
+module.exports = {
+	PATTERN000 : 0,
+	PATTERN001 : 1,
+	PATTERN010 : 2,
+	PATTERN011 : 3,
+	PATTERN100 : 4,
+	PATTERN101 : 5,
+	PATTERN110 : 6,
+	PATTERN111 : 7
+};
+
+},
+"./QRMath":function(module,exports,require){
+var QRMath = {
+
+	glog : function(n) {
+	
+		if (n < 1) {
+			throw new Error("glog(" + n + ")");
+		}
+		
+		return QRMath.LOG_TABLE[n];
+	},
+	
+	gexp : function(n) {
+	
+		while (n < 0) {
+			n += 255;
+		}
+	
+		while (n >= 256) {
+			n -= 255;
+		}
+	
+		return QRMath.EXP_TABLE[n];
+	},
+	
+	EXP_TABLE : new Array(256),
+	
+	LOG_TABLE : new Array(256)
+
+};
+	
+for (var i = 0; i < 8; i++) {
+	QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+	QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+		^ QRMath.EXP_TABLE[i - 5]
+		^ QRMath.EXP_TABLE[i - 6]
+		^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+	QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+
+module.exports = QRMath;
+
+},
+"./QRMode":function(module,exports,require){
+module.exports = {
+    MODE_NUMBER :       1 << 0,
+    MODE_ALPHA_NUM :    1 << 1,
+    MODE_8BIT_BYTE :    1 << 2,
+    MODE_KANJI :        1 << 3
+};
+
+},
+"./QRPolynomial":function(module,exports,require){
+var QRMath = require('./QRMath');
+
+function QRPolynomial(num, shift) {
+	if (num.length === undefined) {
+		throw new Error(num.length + "/" + shift);
+	}
+
+	var offset = 0;
+
+	while (offset < num.length && num[offset] === 0) {
+		offset++;
+	}
+
+	this.num = new Array(num.length - offset + shift);
+	for (var i = 0; i < num.length - offset; i++) {
+		this.num[i] = num[i + offset];
+	}
+}
+
+QRPolynomial.prototype = {
+
+	get : function(index) {
+		return this.num[index];
+	},
+	
+	getLength : function() {
+		return this.num.length;
+	},
+	
+	multiply : function(e) {
+	
+		var num = new Array(this.getLength() + e.getLength() - 1);
+	
+		for (var i = 0; i < this.getLength(); i++) {
+			for (var j = 0; j < e.getLength(); j++) {
+				num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+			}
+		}
+	
+		return new QRPolynomial(num, 0);
+	},
+	
+	mod : function(e) {
+	
+		if (this.getLength() - e.getLength() < 0) {
+			return this;
+		}
+	
+		var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+	
+		var num = new Array(this.getLength() );
+		
+		for (var i = 0; i < this.getLength(); i++) {
+			num[i] = this.get(i);
+		}
+		
+		for (var x = 0; x < e.getLength(); x++) {
+			num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+		}
+	
+		// recursive call
+		return new QRPolynomial(num, 0).mod(e);
+	}
+};
+
+module.exports = QRPolynomial;
+
+},
+"./QRRSBlock":function(module,exports,require){
+var QRErrorCorrectLevel = require('./QRErrorCorrectLevel');
+
+function QRRSBlock(totalCount, dataCount) {
+	this.totalCount = totalCount;
+	this.dataCount  = dataCount;
+}
+
+QRRSBlock.RS_BLOCK_TABLE = [
+
+	// L
+	// M
+	// Q
+	// H
+
+	// 1
+	[1, 26, 19],
+	[1, 26, 16],
+	[1, 26, 13],
+	[1, 26, 9],
+	
+	// 2
+	[1, 44, 34],
+	[1, 44, 28],
+	[1, 44, 22],
+	[1, 44, 16],
+
+	// 3
+	[1, 70, 55],
+	[1, 70, 44],
+	[2, 35, 17],
+	[2, 35, 13],
+
+	// 4		
+	[1, 100, 80],
+	[2, 50, 32],
+	[2, 50, 24],
+	[4, 25, 9],
+	
+	// 5
+	[1, 134, 108],
+	[2, 67, 43],
+	[2, 33, 15, 2, 34, 16],
+	[2, 33, 11, 2, 34, 12],
+	
+	// 6
+	[2, 86, 68],
+	[4, 43, 27],
+	[4, 43, 19],
+	[4, 43, 15],
+	
+	// 7		
+	[2, 98, 78],
+	[4, 49, 31],
+	[2, 32, 14, 4, 33, 15],
+	[4, 39, 13, 1, 40, 14],
+	
+	// 8
+	[2, 121, 97],
+	[2, 60, 38, 2, 61, 39],
+	[4, 40, 18, 2, 41, 19],
+	[4, 40, 14, 2, 41, 15],
+	
+	// 9
+	[2, 146, 116],
+	[3, 58, 36, 2, 59, 37],
+	[4, 36, 16, 4, 37, 17],
+	[4, 36, 12, 4, 37, 13],
+	
+	// 10		
+	[2, 86, 68, 2, 87, 69],
+	[4, 69, 43, 1, 70, 44],
+	[6, 43, 19, 2, 44, 20],
+	[6, 43, 15, 2, 44, 16],
+
+	// 11
+	[4, 101, 81],
+	[1, 80, 50, 4, 81, 51],
+	[4, 50, 22, 4, 51, 23],
+	[3, 36, 12, 8, 37, 13],
+
+	// 12
+	[2, 116, 92, 2, 117, 93],
+	[6, 58, 36, 2, 59, 37],
+	[4, 46, 20, 6, 47, 21],
+	[7, 42, 14, 4, 43, 15],
+
+	// 13
+	[4, 133, 107],
+	[8, 59, 37, 1, 60, 38],
+	[8, 44, 20, 4, 45, 21],
+	[12, 33, 11, 4, 34, 12],
+
+	// 14
+	[3, 145, 115, 1, 146, 116],
+	[4, 64, 40, 5, 65, 41],
+	[11, 36, 16, 5, 37, 17],
+	[11, 36, 12, 5, 37, 13],
+
+	// 15
+	[5, 109, 87, 1, 110, 88],
+	[5, 65, 41, 5, 66, 42],
+	[5, 54, 24, 7, 55, 25],
+	[11, 36, 12],
+
+	// 16
+	[5, 122, 98, 1, 123, 99],
+	[7, 73, 45, 3, 74, 46],
+	[15, 43, 19, 2, 44, 20],
+	[3, 45, 15, 13, 46, 16],
+
+	// 17
+	[1, 135, 107, 5, 136, 108],
+	[10, 74, 46, 1, 75, 47],
+	[1, 50, 22, 15, 51, 23],
+	[2, 42, 14, 17, 43, 15],
+
+	// 18
+	[5, 150, 120, 1, 151, 121],
+	[9, 69, 43, 4, 70, 44],
+	[17, 50, 22, 1, 51, 23],
+	[2, 42, 14, 19, 43, 15],
+
+	// 19
+	[3, 141, 113, 4, 142, 114],
+	[3, 70, 44, 11, 71, 45],
+	[17, 47, 21, 4, 48, 22],
+	[9, 39, 13, 16, 40, 14],
+
+	// 20
+	[3, 135, 107, 5, 136, 108],
+	[3, 67, 41, 13, 68, 42],
+	[15, 54, 24, 5, 55, 25],
+	[15, 43, 15, 10, 44, 16],
+
+	// 21
+	[4, 144, 116, 4, 145, 117],
+	[17, 68, 42],
+	[17, 50, 22, 6, 51, 23],
+	[19, 46, 16, 6, 47, 17],
+
+	// 22
+	[2, 139, 111, 7, 140, 112],
+	[17, 74, 46],
+	[7, 54, 24, 16, 55, 25],
+	[34, 37, 13],
+
+	// 23
+	[4, 151, 121, 5, 152, 122],
+	[4, 75, 47, 14, 76, 48],
+	[11, 54, 24, 14, 55, 25],
+	[16, 45, 15, 14, 46, 16],
+
+	// 24
+	[6, 147, 117, 4, 148, 118],
+	[6, 73, 45, 14, 74, 46],
+	[11, 54, 24, 16, 55, 25],
+	[30, 46, 16, 2, 47, 17],
+
+	// 25
+	[8, 132, 106, 4, 133, 107],
+	[8, 75, 47, 13, 76, 48],
+	[7, 54, 24, 22, 55, 25],
+	[22, 45, 15, 13, 46, 16],
+
+	// 26
+	[10, 142, 114, 2, 143, 115],
+	[19, 74, 46, 4, 75, 47],
+	[28, 50, 22, 6, 51, 23],
+	[33, 46, 16, 4, 47, 17],
+
+	// 27
+	[8, 152, 122, 4, 153, 123],
+	[22, 73, 45, 3, 74, 46],
+	[8, 53, 23, 26, 54, 24],
+	[12, 45, 15, 28, 46, 16],
+
+	// 28
+	[3, 147, 117, 10, 148, 118],
+	[3, 73, 45, 23, 74, 46],
+	[4, 54, 24, 31, 55, 25],
+	[11, 45, 15, 31, 46, 16],
+
+	// 29
+	[7, 146, 116, 7, 147, 117],
+	[21, 73, 45, 7, 74, 46],
+	[1, 53, 23, 37, 54, 24],
+	[19, 45, 15, 26, 46, 16],
+
+	// 30
+	[5, 145, 115, 10, 146, 116],
+	[19, 75, 47, 10, 76, 48],
+	[15, 54, 24, 25, 55, 25],
+	[23, 45, 15, 25, 46, 16],
+
+	// 31
+	[13, 145, 115, 3, 146, 116],
+	[2, 74, 46, 29, 75, 47],
+	[42, 54, 24, 1, 55, 25],
+	[23, 45, 15, 28, 46, 16],
+
+	// 32
+	[17, 145, 115],
+	[10, 74, 46, 23, 75, 47],
+	[10, 54, 24, 35, 55, 25],
+	[19, 45, 15, 35, 46, 16],
+
+	// 33
+	[17, 145, 115, 1, 146, 116],
+	[14, 74, 46, 21, 75, 47],
+	[29, 54, 24, 19, 55, 25],
+	[11, 45, 15, 46, 46, 16],
+
+	// 34
+	[13, 145, 115, 6, 146, 116],
+	[14, 74, 46, 23, 75, 47],
+	[44, 54, 24, 7, 55, 25],
+	[59, 46, 16, 1, 47, 17],
+
+	// 35
+	[12, 151, 121, 7, 152, 122],
+	[12, 75, 47, 26, 76, 48],
+	[39, 54, 24, 14, 55, 25],
+	[22, 45, 15, 41, 46, 16],
+
+	// 36
+	[6, 151, 121, 14, 152, 122],
+	[6, 75, 47, 34, 76, 48],
+	[46, 54, 24, 10, 55, 25],
+	[2, 45, 15, 64, 46, 16],
+
+	// 37
+	[17, 152, 122, 4, 153, 123],
+	[29, 74, 46, 14, 75, 47],
+	[49, 54, 24, 10, 55, 25],
+	[24, 45, 15, 46, 46, 16],
+
+	// 38
+	[4, 152, 122, 18, 153, 123],
+	[13, 74, 46, 32, 75, 47],
+	[48, 54, 24, 14, 55, 25],
+	[42, 45, 15, 32, 46, 16],
+
+	// 39
+	[20, 147, 117, 4, 148, 118],
+	[40, 75, 47, 7, 76, 48],
+	[43, 54, 24, 22, 55, 25],
+	[10, 45, 15, 67, 46, 16],
+
+	// 40
+	[19, 148, 118, 6, 149, 119],
+	[18, 75, 47, 31, 76, 48],
+	[34, 54, 24, 34, 55, 25],
+	[20, 45, 15, 61, 46, 16]
+];
+
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+	
+	var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+	
+	if (rsBlock === undefined) {
+		throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+	}
+
+	var length = rsBlock.length / 3;
+	
+	var list = [];
+	
+	for (var i = 0; i < length; i++) {
+
+		var count = rsBlock[i * 3 + 0];
+		var totalCount = rsBlock[i * 3 + 1];
+		var dataCount  = rsBlock[i * 3 + 2];
+
+		for (var j = 0; j < count; j++) {
+			list.push(new QRRSBlock(totalCount, dataCount) );	
+		}
+	}
+	
+	return list;
+};
+
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+
+	switch(errorCorrectLevel) {
+	case QRErrorCorrectLevel.L :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+	case QRErrorCorrectLevel.M :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+	case QRErrorCorrectLevel.Q :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+	case QRErrorCorrectLevel.H :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+	default :
+		return undefined;
+	}
+};
+
+module.exports = QRRSBlock;
+
+},
+"./QRUtil":function(module,exports,require){
+var QRMode = require('./QRMode');
+var QRPolynomial = require('./QRPolynomial');
+var QRMath = require('./QRMath');
+var QRMaskPattern = require('./QRMaskPattern');
+
+var QRUtil = {
+
+    PATTERN_POSITION_TABLE : [
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],        
+        [6, 32, 58],
+        [6, 34, 62],
+        [6, 26, 46, 66],
+        [6, 26, 48, 70],
+        [6, 26, 50, 74],
+        [6, 30, 54, 78],
+        [6, 30, 56, 82],
+        [6, 30, 58, 86],
+        [6, 34, 62, 90],
+        [6, 28, 50, 72, 94],
+        [6, 26, 50, 74, 98],
+        [6, 30, 54, 78, 102],
+        [6, 28, 54, 80, 106],
+        [6, 32, 58, 84, 110],
+        [6, 30, 58, 86, 114],
+        [6, 34, 62, 90, 118],
+        [6, 26, 50, 74, 98, 122],
+        [6, 30, 54, 78, 102, 126],
+        [6, 26, 52, 78, 104, 130],
+        [6, 30, 56, 82, 108, 134],
+        [6, 34, 60, 86, 112, 138],
+        [6, 30, 58, 86, 114, 142],
+        [6, 34, 62, 90, 118, 146],
+        [6, 30, 54, 78, 102, 126, 150],
+        [6, 24, 50, 76, 102, 128, 154],
+        [6, 28, 54, 80, 106, 132, 158],
+        [6, 32, 58, 84, 110, 136, 162],
+        [6, 26, 54, 82, 110, 138, 166],
+        [6, 30, 58, 86, 114, 142, 170]
+    ],
+
+    G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+    G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+    G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+
+    getBCHTypeInfo : function(data) {
+        var d = data << 10;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );    
+        }
+        return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+    },
+
+    getBCHTypeNumber : function(data) {
+        var d = data << 12;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );    
+        }
+        return (data << 12) | d;
+    },
+
+    getBCHDigit : function(data) {
+
+        var digit = 0;
+
+        while (data !== 0) {
+            digit++;
+            data >>>= 1;
+        }
+
+        return digit;
+    },
+
+    getPatternPosition : function(typeNumber) {
+        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+    },
+
+    getMask : function(maskPattern, i, j) {
+        
+        switch (maskPattern) {
+            
+        case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+        case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+        case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+        case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+        case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+        case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+        case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+        case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+
+        default :
+            throw new Error("bad maskPattern:" + maskPattern);
+        }
+    },
+
+    getErrorCorrectPolynomial : function(errorCorrectLength) {
+
+        var a = new QRPolynomial([1], 0);
+
+        for (var i = 0; i < errorCorrectLength; i++) {
+            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+        }
+
+        return a;
+    },
+
+    getLengthInBits : function(mode, type) {
+
+        if (1 <= type && type < 10) {
+
+            // 1 - 9
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 10;
+            case QRMode.MODE_ALPHA_NUM  : return 9;
+            case QRMode.MODE_8BIT_BYTE  : return 8;
+            case QRMode.MODE_KANJI      : return 8;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 27) {
+
+            // 10 - 26
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 12;
+            case QRMode.MODE_ALPHA_NUM  : return 11;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 10;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 41) {
+
+            // 27 - 40
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 14;
+            case QRMode.MODE_ALPHA_NUM  : return 13;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 12;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else {
+            throw new Error("type:" + type);
+        }
+    },
+
+    getLostPoint : function(qrCode) {
+        
+        var moduleCount = qrCode.getModuleCount();
+        var lostPoint = 0;
+        var row = 0; 
+        var col = 0;
+
+        
+        // LEVEL1
+        
+        for (row = 0; row < moduleCount; row++) {
+
+            for (col = 0; col < moduleCount; col++) {
+
+                var sameCount = 0;
+                var dark = qrCode.isDark(row, col);
+
+                for (var r = -1; r <= 1; r++) {
+
+                    if (row + r < 0 || moduleCount <= row + r) {
+                        continue;
+                    }
+
+                    for (var c = -1; c <= 1; c++) {
+
+                        if (col + c < 0 || moduleCount <= col + c) {
+                            continue;
+                        }
+
+                        if (r === 0 && c === 0) {
+                            continue;
+                        }
+
+                        if (dark === qrCode.isDark(row + r, col + c) ) {
+                            sameCount++;
+                        }
+                    }
+                }
+
+                if (sameCount > 5) {
+                    lostPoint += (3 + sameCount - 5);
+                }
+            }
+        }
+
+        // LEVEL2
+
+        for (row = 0; row < moduleCount - 1; row++) {
+            for (col = 0; col < moduleCount - 1; col++) {
+                var count = 0;
+                if (qrCode.isDark(row,     col    ) ) count++;
+                if (qrCode.isDark(row + 1, col    ) ) count++;
+                if (qrCode.isDark(row,     col + 1) ) count++;
+                if (qrCode.isDark(row + 1, col + 1) ) count++;
+                if (count === 0 || count === 4) {
+                    lostPoint += 3;
+                }
+            }
+        }
+
+        // LEVEL3
+
+        for (row = 0; row < moduleCount; row++) {
+            for (col = 0; col < moduleCount - 6; col++) {
+                if (qrCode.isDark(row, col) && 
+                        !qrCode.isDark(row, col + 1) && 
+                         qrCode.isDark(row, col + 2) && 
+                         qrCode.isDark(row, col + 3) && 
+                         qrCode.isDark(row, col + 4) && 
+                        !qrCode.isDark(row, col + 5) && 
+                         qrCode.isDark(row, col + 6) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount - 6; row++) {
+                if (qrCode.isDark(row, col) &&
+                        !qrCode.isDark(row + 1, col) &&
+                         qrCode.isDark(row + 2, col) &&
+                         qrCode.isDark(row + 3, col) &&
+                         qrCode.isDark(row + 4, col) &&
+                        !qrCode.isDark(row + 5, col) &&
+                         qrCode.isDark(row + 6, col) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        // LEVEL4
+        
+        var darkCount = 0;
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount; row++) {
+                if (qrCode.isDark(row, col) ) {
+                    darkCount++;
+                }
+            }
+        }
+        
+        var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+        lostPoint += ratio * 10;
+
+        return lostPoint;       
+    }
+
+};
+
+module.exports = QRUtil;
+
+},
+"./index":function(module,exports,require){
+//---------------------------------------------------------------------
+// QRCode for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//   http://www.opensource.org/licenses/mit-license.php
+//
+// The word "QR Code" is registered trademark of 
+// DENSO WAVE INCORPORATED
+//   http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+// Modified to work in node for this project (and some refactoring)
+//---------------------------------------------------------------------
+
+var QR8bitByte = require('./QR8bitByte');
+var QRUtil = require('./QRUtil');
+var QRPolynomial = require('./QRPolynomial');
+var QRRSBlock = require('./QRRSBlock');
+var QRBitBuffer = require('./QRBitBuffer');
+
+function QRCode(typeNumber, errorCorrectLevel) {
+	this.typeNumber = typeNumber;
+	this.errorCorrectLevel = errorCorrectLevel;
+	this.modules = null;
+	this.moduleCount = 0;
+	this.dataCache = null;
+	this.dataList = [];
+}
+
+QRCode.prototype = {
+	
+	addData : function(data) {
+		var newData = new QR8bitByte(data);
+		this.dataList.push(newData);
+		this.dataCache = null;
+	},
+	
+	isDark : function(row, col) {
+		if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+			throw new Error(row + "," + col);
+		}
+		return this.modules[row][col];
+	},
+
+	getModuleCount : function() {
+		return this.moduleCount;
+	},
+	
+	make : function() {
+		// Calculate automatically typeNumber if provided is < 1
+		if (this.typeNumber < 1 ){
+			var typeNumber = 1;
+			for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+				var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+
+				var buffer = new QRBitBuffer();
+				var totalDataCount = 0;
+				for (var i = 0; i < rsBlocks.length; i++) {
+					totalDataCount += rsBlocks[i].dataCount;
+				}
+
+				for (var x = 0; x < this.dataList.length; x++) {
+					var data = this.dataList[x];
+					buffer.put(data.mode, 4);
+					buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+					data.write(buffer);
+				}
+				if (buffer.getLengthInBits() <= totalDataCount * 8)
+					break;
+			}
+			this.typeNumber = typeNumber;
+		}
+		this.makeImpl(false, this.getBestMaskPattern() );
+	},
+	
+	makeImpl : function(test, maskPattern) {
+		
+		this.moduleCount = this.typeNumber * 4 + 17;
+		this.modules = new Array(this.moduleCount);
+		
+		for (var row = 0; row < this.moduleCount; row++) {
+			
+			this.modules[row] = new Array(this.moduleCount);
+			
+			for (var col = 0; col < this.moduleCount; col++) {
+				this.modules[row][col] = null;//(col + row) % 3;
+			}
+		}
+	
+		this.setupPositionProbePattern(0, 0);
+		this.setupPositionProbePattern(this.moduleCount - 7, 0);
+		this.setupPositionProbePattern(0, this.moduleCount - 7);
+		this.setupPositionAdjustPattern();
+		this.setupTimingPattern();
+		this.setupTypeInfo(test, maskPattern);
+		
+		if (this.typeNumber >= 7) {
+			this.setupTypeNumber(test);
+		}
+	
+		if (this.dataCache === null) {
+			this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+		}
+	
+		this.mapData(this.dataCache, maskPattern);
+	},
+
+	setupPositionProbePattern : function(row, col)  {
+		
+		for (var r = -1; r <= 7; r++) {
+			
+			if (row + r <= -1 || this.moduleCount <= row + r) continue;
+			
+			for (var c = -1; c <= 7; c++) {
+				
+				if (col + c <= -1 || this.moduleCount <= col + c) continue;
+				
+				if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) || 
+                     (0 <= c && c <= 6 && (r === 0 || r === 6) ) || 
+                     (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+					this.modules[row + r][col + c] = true;
+				} else {
+					this.modules[row + r][col + c] = false;
+				}
+			}		
+		}		
+	},
+	
+	getBestMaskPattern : function() {
+	
+		var minLostPoint = 0;
+		var pattern = 0;
+	
+		for (var i = 0; i < 8; i++) {
+			
+			this.makeImpl(true, i);
+	
+			var lostPoint = QRUtil.getLostPoint(this);
+	
+			if (i === 0 || minLostPoint >  lostPoint) {
+				minLostPoint = lostPoint;
+				pattern = i;
+			}
+		}
+	
+		return pattern;
+	},
+	
+	createMovieClip : function(target_mc, instance_name, depth) {
+	
+		var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+		var cs = 1;
+	
+		this.make();
+
+		for (var row = 0; row < this.modules.length; row++) {
+			
+			var y = row * cs;
+			
+			for (var col = 0; col < this.modules[row].length; col++) {
+	
+				var x = col * cs;
+				var dark = this.modules[row][col];
+			
+				if (dark) {
+					qr_mc.beginFill(0, 100);
+					qr_mc.moveTo(x, y);
+					qr_mc.lineTo(x + cs, y);
+					qr_mc.lineTo(x + cs, y + cs);
+					qr_mc.lineTo(x, y + cs);
+					qr_mc.endFill();
+				}
+			}
+		}
+		
+		return qr_mc;
+	},
+
+	setupTimingPattern : function() {
+		
+		for (var r = 8; r < this.moduleCount - 8; r++) {
+			if (this.modules[r][6] !== null) {
+				continue;
+			}
+			this.modules[r][6] = (r % 2 === 0);
+		}
+	
+		for (var c = 8; c < this.moduleCount - 8; c++) {
+			if (this.modules[6][c] !== null) {
+				continue;
+			}
+			this.modules[6][c] = (c % 2 === 0);
+		}
+	},
+	
+	setupPositionAdjustPattern : function() {
+	
+		var pos = QRUtil.getPatternPosition(this.typeNumber);
+		
+		for (var i = 0; i < pos.length; i++) {
+		
+			for (var j = 0; j < pos.length; j++) {
+			
+				var row = pos[i];
+				var col = pos[j];
+				
+				if (this.modules[row][col] !== null) {
+					continue;
+				}
+				
+				for (var r = -2; r <= 2; r++) {
+				
+					for (var c = -2; c <= 2; c++) {
+					
+						if (Math.abs(r) === 2 || 
+                            Math.abs(c) === 2 ||
+                            (r === 0 && c === 0) ) {
+							this.modules[row + r][col + c] = true;
+						} else {
+							this.modules[row + r][col + c] = false;
+						}
+					}
+				}
+			}
+		}
+	},
+	
+	setupTypeNumber : function(test) {
+	
+		var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+        var mod;
+	
+		for (var i = 0; i < 18; i++) {
+			mod = (!test && ( (bits >> i) & 1) === 1);
+			this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+		}
+	
+		for (var x = 0; x < 18; x++) {
+			mod = (!test && ( (bits >> x) & 1) === 1);
+			this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+		}
+	},
+	
+	setupTypeInfo : function(test, maskPattern) {
+	
+		var data = (this.errorCorrectLevel << 3) | maskPattern;
+		var bits = QRUtil.getBCHTypeInfo(data);
+        var mod;
+	
+		// vertical		
+		for (var v = 0; v < 15; v++) {
+	
+			mod = (!test && ( (bits >> v) & 1) === 1);
+	
+			if (v < 6) {
+				this.modules[v][8] = mod;
+			} else if (v < 8) {
+				this.modules[v + 1][8] = mod;
+			} else {
+				this.modules[this.moduleCount - 15 + v][8] = mod;
+			}
+		}
+	
+		// horizontal
+		for (var h = 0; h < 15; h++) {
+	
+			mod = (!test && ( (bits >> h) & 1) === 1);
+			
+			if (h < 8) {
+				this.modules[8][this.moduleCount - h - 1] = mod;
+			} else if (h < 9) {
+				this.modules[8][15 - h - 1 + 1] = mod;
+			} else {
+				this.modules[8][15 - h - 1] = mod;
+			}
+		}
+	
+		// fixed module
+		this.modules[this.moduleCount - 8][8] = (!test);
+	
+	},
+	
+	mapData : function(data, maskPattern) {
+		
+		var inc = -1;
+		var row = this.moduleCount - 1;
+		var bitIndex = 7;
+		var byteIndex = 0;
+		
+		for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+	
+			if (col === 6) col--;
+	
+			while (true) {
+	
+				for (var c = 0; c < 2; c++) {
+					
+					if (this.modules[row][col - c] === null) {
+						
+						var dark = false;
+	
+						if (byteIndex < data.length) {
+							dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+						}
+	
+						var mask = QRUtil.getMask(maskPattern, row, col - c);
+	
+						if (mask) {
+							dark = !dark;
+						}
+						
+						this.modules[row][col - c] = dark;
+						bitIndex--;
+	
+						if (bitIndex === -1) {
+							byteIndex++;
+							bitIndex = 7;
+						}
+					}
+				}
+								
+				row += inc;
+	
+				if (row < 0 || this.moduleCount <= row) {
+					row -= inc;
+					inc = -inc;
+					break;
+				}
+			}
+		}
+		
+	}
+
+};
+
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+	
+	var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+	
+	var buffer = new QRBitBuffer();
+	
+	for (var i = 0; i < dataList.length; i++) {
+		var data = dataList[i];
+		buffer.put(data.mode, 4);
+		buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+		data.write(buffer);
+	}
+
+	// calc num max data.
+	var totalDataCount = 0;
+	for (var x = 0; x < rsBlocks.length; x++) {
+		totalDataCount += rsBlocks[x].dataCount;
+	}
+
+	if (buffer.getLengthInBits() > totalDataCount * 8) {
+		throw new Error("code length overflow. (" + 
+            buffer.getLengthInBits() + 
+            ">" +  
+            totalDataCount * 8 + 
+            ")");
+	}
+
+	// end code
+	if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+		buffer.put(0, 4);
+	}
+
+	// padding
+	while (buffer.getLengthInBits() % 8 !== 0) {
+		buffer.putBit(false);
+	}
+
+	// padding
+	while (true) {
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD0, 8);
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD1, 8);
+	}
+
+	return QRCode.createBytes(buffer, rsBlocks);
+};
+
+QRCode.createBytes = function(buffer, rsBlocks) {
+
+	var offset = 0;
+	
+	var maxDcCount = 0;
+	var maxEcCount = 0;
+	
+	var dcdata = new Array(rsBlocks.length);
+	var ecdata = new Array(rsBlocks.length);
+	
+	for (var r = 0; r < rsBlocks.length; r++) {
+
+		var dcCount = rsBlocks[r].dataCount;
+		var ecCount = rsBlocks[r].totalCount - dcCount;
+
+		maxDcCount = Math.max(maxDcCount, dcCount);
+		maxEcCount = Math.max(maxEcCount, ecCount);
+		
+		dcdata[r] = new Array(dcCount);
+		
+		for (var i = 0; i < dcdata[r].length; i++) {
+			dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+		}
+		offset += dcCount;
+		
+		var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+		var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+		var modPoly = rawPoly.mod(rsPoly);
+		ecdata[r] = new Array(rsPoly.getLength() - 1);
+		for (var x = 0; x < ecdata[r].length; x++) {
+            var modIndex = x + modPoly.getLength() - ecdata[r].length;
+			ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+		}
+
+	}
+	
+	var totalCodeCount = 0;
+	for (var y = 0; y < rsBlocks.length; y++) {
+		totalCodeCount += rsBlocks[y].totalCount;
+	}
+
+	var data = new Array(totalCodeCount);
+	var index = 0;
+
+	for (var z = 0; z < maxDcCount; z++) {
+		for (var s = 0; s < rsBlocks.length; s++) {
+			if (z < dcdata[s].length) {
+				data[index++] = dcdata[s][z];
+			}
+		}
+	}
+
+	for (var xx = 0; xx < maxEcCount; xx++) {
+		for (var t = 0; t < rsBlocks.length; t++) {
+			if (xx < ecdata[t].length) {
+				data[index++] = ecdata[t][xx];
+			}
+		}
+	}
+
+	return data;
+
+};
+
+module.exports = QRCode;
+
+}}, cache={};
+ function require(name){if(!cache[name]){const m={exports:{}};cache[name]=m;modules[name](m,m.exports,require);}return cache[name].exports;}
+ const QRCode=require('./index'), level=require('./QRErrorCorrectLevel');
+ function renderToCanvas(canvas,text){
+   const qr=new QRCode(-1,level.L); qr.addData(Array.from(new TextEncoder().encode(text),b=>String.fromCharCode(b)).join('')); qr.make();
+   const n=qr.getModuleCount(), cell=Math.max(3,Math.floor((canvas.id==='qrCanvasBig'?400:260)/(n+8)));
+   canvas.width=canvas.height=(n+8)*cell; canvas.style.maxWidth='100%'; canvas.style.height='auto';
+   const ctx=canvas.getContext('2d'); ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#000';
+   for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c))ctx.fillRect((c+4)*cell,(r+4)*cell,cell,cell);
+ }
+ return {renderToCanvas};
+})();
+/* ============================================================================
+   2. DOMAIN KNOWLEDGE BASE (2023 MARXISM + CLASSIC EXCERPTS + ENGINEERING MAJORS)
+============================================================================ */
+const MAJORS = {
+  mech:  { name: "机械与智能制造", icon: "⚙️", ranks: ["见习钳工", "数控技师", "机械工程师", "辩证总工", "智能制造架构师"], example: "五轴数控机床与黑灯工厂" },
+  cs:    { name: "计算机与人工智能", icon: "💻", ranks: ["代码实习生", "全栈开发", "算法工程师", "系统架构师", "人机协同科学家"], example: "大模型推理与元宇宙架构" },
+  civil: { name: "土木与建筑工程", icon: "🏗️", ranks: ["测绘新兵", "结构助理", "注册建造师", "总工程师", "绿色城市规划大师"], example: "超高层抗震结构与BIM协同" },
+  ee:    { name: "电气与新能源", icon: "⚡", ranks: ["配电见习生", "继保技师", "电气工程师", "电网总调", "双碳能源架构师"], example: "特高压智能电网与风光储能" }
+};
+
+const CHAPTERS = {
+  ch1: {
+    name: "第一章 唯物论与辩证法",
+    sandboxType: "dialectics",
+    sbTitle: "🔬 工程“量变—度—质变”与 AI 意识边界仿真台",
+    sbSub: "调节工程载荷/迭代量变与系统复杂度，直观观察跨越“关节点(度)”引发质变与结构跃迁",
+    sbControls: [
+      { id: "p1", label: "📈 载荷 / 算力迭代累积量（量变过程）", min: 10, max: 100, val: 45, unit: "%", hint: "在“度”的范围内保持原有结构稳定；突破关节点即发生质变" },
+      { id: "p2", label: "🛡️ 工程冗余 / 系统底线阈值（度的关节点）", min: 40, max: 90, val: 70, unit: "%", hint: "体现“底线思维”：精准划定不发生破坏性质变的安全边界" }
+    ],
+    sbCheck: {
+      stem: "结合本专业工程实践，当系统载荷不断累积并在突破临界阈值（关节点）的瞬间发生结构失稳或性能跃迁，这最集中体现了唯物辩证法的哪一规律？",
+      opts: ["主观唯心主义先验论", "量变质变规律与适度原则", "机械唯物主义静止观", "不可知论怀疑原则"],
+      ans: 1,
+      exp: "度是保持事物质的稳定性的数量界限，其两端为关节点。量变是质变的必要准备，超过度就会引起质变；工程设计中的安全系数正是底线思维与适度原则的体现。"
+    }
+  },
+  ch2: {
+    name: "第二章 实践与认识论",
+    sandboxType: "practice",
+    sbTitle: "🧪 “实践—认识—再实践”工程迭代收敛仿真台",
+    sbSub: "模拟工程研发中“提出假设 → 实验测试 → 修正理论”的螺旋上升过程，体会实践是检验真理的唯一标准",
+    sbControls: [
+      { id: "p1", label: "🔁 实验室试错与工程迭代轮次（实践次数）", min: 1, max: 10, val: 3, unit: "轮", hint: "实践—认识—再实践，在反复检验中逼近客观真理" },
+      { id: "p2", label: "⚖️ 价值尺度权重（安全/民生/伦理考量）", min: 10, max: 100, val: 65, unit: "%", hint: "成功工程实践必须实现真理尺度（合规律性）与价值尺度（合目的性）的统一" }
+    ],
+    sbCheck: {
+      stem: "马克思在《关于费尔巴哈的提纲》中指出：“人的思维是否具有客观的真理性，这不是一个理论的问题，而是一个实践的问题。”在工科研发中这意味着：",
+      opts: ["只要数学推导逻辑自洽，就无需进行样机实验验证", "逻辑证明可以辅助推演，但实验与工程实践才是检验真理的唯一标准", "真理是工程师主观投票决定的", "工程设计只需要追求技术指标，无需考虑社会价值"],
+      ans: 1,
+      exp: "实践具有直接现实性，能够把主观认识同客观结果对照。逻辑证明起重要辅助作用，但不能代替实践作为检验真理的唯一标准。"
+    }
+  },
+  ch3: {
+    name: "第三章 唯物史观与历史合力",
+    sandboxType: "vector",
+    sbTitle: "📐 恩格斯“历史合力论”与科技革命矢量台",
+    sbSub: "用工程力学“力的平行四边形”直观呈现：生产力/科技推力、个体意志与制度选择如何合成历史进程",
+    sbControls: [
+      { id: "p1", label: "🚀 F1 科技革命与生产力推力（客观规律）", min: 20, max: 100, val: 80, unit: "N", hint: "生产力是最活跃的因素，科技革命是推动经济社会发展的强大杠杆" },
+      { id: "p2", label: "🧭 F2 制度导向与主体选择夹角（与规律偏差度）", min: -90, max: 90, val: 20, unit: "°", hint: "夹角越接近 0°，说明主体选择越顺应客观规律，历史合力越强" }
+    ],
+    sbCheck: {
+      stem: "恩格斯在致约·布洛赫的信中用“无数个力的平行四边形”说明历史合力的形成，这一理论科学回答了：",
+      opts: ["历史完全由少数天才英雄随心所欲创造", "社会历史发展是客观规律性与人的主体选择性的辩证统一", "个人意志在历史合力中完全等于零", "科学技术可以脱离社会制度自动决定一切"],
+      ans: 1,
+      exp: "历史合力论表明：历史发展受客观规律（归根到底经济与生产力条件）制约，但每个人的意志并不等于零，人既是历史的剧中人，也是剧作者。"
+    }
+  },
+  ch4: {
+    name: "第四章 剩余价值与经济危机",
+    sandboxType: "crisis",
+    sbTitle: "🏭 智能车间《资本论》与经济危机压力测试台",
+    sbSub: "调节盲目扩产率与自动化替代率（资本有机构成 c:v），观察产能过剩缺口与四阶段经济危机周期曲线",
+    sbControls: [
+      { id: "p1", label: "📈 盲目扩产率（个别企业有序 vs 全社会无政府状态）", min: 10, max: 100, val: 50, unit: "%", hint: "追逐利润引发产能无限扩张" },
+      { id: "p2", label: "🤖 自动化替代率（提高 c:v → 机器排挤工人）", min: 15, max: 95, val: 45, unit: "%", hint: "相对过剩人口扩大，劳动群众“有支付能力的需求”相对缩小" }
+    ],
+    sbCheck: {
+      stem: "通过沙盘压力测试可以看到，当全行业产能飙升且大量工人被自动化排挤导致购买力萎缩时，爆发的资本主义经济危机本质上是：",
+      opts: ["生产的绝对过剩（商品多到全人类根本用不完）", "生产的相对过剩（相对于劳动人民有支付能力的需求而言的过剩）", "自然灾害引发的原材料枯竭", "单纯由机器物理故障引发的停产"],
+      ans: 1,
+      exp: "资本主义经济危机的本质特征是生产相对过剩，根源在于生产社会化与生产资料资本主义私人占有之间的基本矛盾。"
+    }
+  },
+  ch57: {
+    name: "第五~七章 垄断、科学社会主义与人的发展",
+    sandboxType: "future",
+    sbTitle: "🌐 科技红利分配与“人的自由全面发展”演化台",
+    sbSub: "调节技术创新速率与公有制/共同富裕调节力度，对比资本垄断两极分化与人类文明新形态趋势",
+    sbControls: [
+      { id: "p1", label: "💡 新质生产力与科技赋能速率", min: 20, max: 100, val: 75, unit: "%", hint: "高度发达的生产力是实现共同富裕与自由王国的物质前提" },
+      { id: "p2", label: "⚖️ 制度调节与共同富裕普惠度（防资本无序垄断）", min: 10, max: 100, val: 70, unit: "%", hint: "低普惠度将导致技术红利被垄断寡头攫取；高普惠度则增进自由时间与全面发展" }
+    ],
+    sbCheck: {
+      stem: "展望未来社会，马克思主义认为人类从“必然王国”向“自由王国”飞跃、实现每个人自由而全面发展的根本前提包括：",
+      opts: ["放弃现代科技，退回原始平均主义", "生产力高度发展、消灭剥削制度并让劳动成为生活的第一需要", "依靠金融垄断寡头自发慈善分配", "只需要口号宣传，无需物质财富积累"],
+      ans: 1,
+      exp: "共产主义社会以生产力高度发展、物质财富极大丰富为基础，消除旧式分工束缚，实现“每个人的自由发展是一切人的自由发展的条件”。"
+    }
+  }
+};
+
+// Rich Question Bank tagged by chapter, focus, and dynamic major adaptation
+const QUESTION_POOL = {
+  ch1: [
+    {
+      id: "C1Q1", topic: "物质客观实在性", focus: "all", multi: false,
+      stem: "在{major}领域，即便人们研究肉眼不可见的电磁场、量子纠缠或微观应力，列宁指出物质的唯一特性是：",
+      opts: ["具有固定质量和体积", "客观实在性（不依赖于人的意识并能为意识所反映）", "可以被肉眼直接看见", "永恒静止不变"],
+      ans: [1], exp: "列宁对物质的经典定义抓住了所有物质形态的共性——客观实在性，克服了把物质等同于具体原子结构的形而上学局限。"
+    },
+    {
+      id: "C1Q2", topic: "意识与人工智能", focus: "sandbox", multi: true,
+      stem: "【多选题】面对当前在{example}中广泛应用的AI大模型，按照2023版马原教材，人工智能无法取代或超越人类意识的原因有：",
+      opts: ["AI不具备情感、信念、意志等知情意统一的意识形式", "AI不具备人类意识固有的社会属性和独立社会责任感", "AI难以完全理解依赖具体语境的自然语言真实意义", "AI在算力和程序化计算速度上永远不如人脑"],
+      ans: [0, 1, 2], exp: "AI在计算速度和程序化任务上可超越人脑（D错），但它本质上是人类智能的物化，缺乏知情意统一、社会历史性与自然语言语境的实践维度。"
+    },
+    {
+      id: "C1Q3", topic: "辩证法原著双语", focus: "classic", multi: false,
+      quote: "“The world is not to be comprehended as a complex of readymade things, but as a complex of processes.” ——恩格斯《路德维希·费尔巴哈和德国古典哲学的终结》",
+      stem: "恩格斯这句经典原著论断（世界不是既成事物的集合体，而是过程的集合体）告诉{major}工程师在系统设计时应当：",
+      opts: ["把工程对象当作孤立静止的零件看待", "用联系的、动态发展的过程论眼光看待全生命周期演变", "认为一切工程标准都是永恒绝对不变的", "否定事物相对静止的状态"],
+      ans: [1], exp: "唯物辩证法的过程论反对形而上学静止观，要求从产生、发展到更新换代的全生命周期过程把握事物。"
+    },
+    {
+      id: "C1Q4", topic: "对立统一与主要矛盾", focus: "exam", multi: false,
+      stem: "在复杂工程项目（如{example}）中，往往同时面临成本、精度、工期、能耗等多重约束。唯物辩证法要求我们“牵住牛鼻子”，这体现了：",
+      opts: ["矛盾的普遍性取代特殊性", "坚持“两点论”和“重点论”的统一，优先抓主要矛盾", "只关注主要矛盾，彻底忽略次要矛盾", "用主观想象消除客观矛盾"],
+      ans: [1], exp: "两点论要求全面看问题，重点论要求着重把握主要矛盾和矛盾的主要方面，二者辩证统一。"
+    },
+    {
+      id: "C1Q5", topic: "否定之否定与扬弃", focus: "all", multi: false,
+      stem: "新一代装备技术迭代时，既克服了旧一代能耗高、精度低的缺陷，又保留了成熟稳定的核心结构，实现螺旋式上升。这在哲学上称为：",
+      opts: ["形而上学的全盘否定", "辩证否定的实质——“扬弃”", "原地循环的机械运动", "主观随意的折中主义"],
+      ans: [1], exp: "辩证否定是事物的自我否定，实质是“扬弃”，即既克服又保留，是事物发展和联系的环节。"
+    },
+    {
+      id: "C1Q6", topic: "主观能动性与客观规律", focus: "all", multi: false,
+      stem: "“巧妇难为无米之炊”以及工程研发绝不能违背热力学与力学定律，这集中说明正确发挥主观能动性的前提是：",
+      opts: ["只要敢想就能突破物理定律", "尊重客观规律、从实际出发并依托一定物质条件", "完全被动等待自然规律自发作用", "把意识当作世界的第一性本原"],
+      ans: [1], exp: "尊重客观规律是正确发挥主观能动性的前提，发挥能动性必须以实践为途径并依赖现实物质条件。"
+    }
+  ],
+  ch2: [
+    {
+      id: "C2Q1", topic: "实践的本质特征", focus: "all", multi: true,
+      stem: "【多选题】{major}领域的工程研发与制造属于人类改造世界的物质活动，马克思主义科学实践观指出实践具有哪三个基本特征？",
+      opts: ["客观实在性", "自觉能动性", "社会历史性", "纯粹精神思辨性"],
+      ans: [0, 1, 2], exp: "实践是人类能动地改造世界的社会性的物质活动，具有客观实在性、自觉能动性和社会历史性三个基本特征。"
+    },
+    {
+      id: "C2Q2", topic: "原著双语：改变世界", focus: "classic", multi: false,
+      quote: "“The philosophers have only interpreted the world, in various ways; the point is to change it.” ——马克思《关于费尔巴哈的提纲》第十一条",
+      stem: "马克思这句名言确立了马克思主义哲学的根本实践品格，它对工科学生的启示是：",
+      opts: ["理论学习毫无意义，只需要埋头动手", "认识世界的根本目的在于指导实践、改造世界", "只需要在书斋里完美解释世界即可", "哲学与工程技术毫无关联"],
+      ans: [1], exp: "认识世界为改造世界服务，改造世界是认识世界的根本目的，理论只有转化为改造世界的实践力量才具有现实意义。"
+    },
+    {
+      id: "C2Q3", topic: "主体客体化与客体主体化", focus: "sandbox", multi: false,
+      stem: "工程师将设计蓝图物化为{example}中的实体系统，并在调试运行中反过来提升了自己的工程认知能力。这分别体现了实践的：",
+      opts: ["主体客体化 与 客体主体化", "唯理论 与 经验论", "绝对真理 与 绝对谬误", "直接经验 与 唯心先验论"],
+      ans: [0], exp: "实践的主客体相互作用表现为主体客体化（本质力量外化于物）与客体主体化（客体转化为人的能力与认知）的双向运动。"
+    },
+    {
+      id: "C2Q4", topic: "认识的两次飞跃", focus: "exam", multi: false,
+      stem: "工程测试中，从采集传感器原始波形数据（感性认识）提炼出数学模型与物理规律（理性认识），再将模型投入产线验证。其中“更重要的一次飞跃”是：",
+      opts: ["从感觉到知觉的过渡", "从感性认识到理性认识的第一次飞跃", "从理性认识到实践的第二次飞跃", "从间接经验到书本概念的过渡"],
+      ans: [2], exp: "从理性认识到实践是认识过程中更重要的一次飞跃，因为只有回到实践才能实现改造世界的目的并检验和发展理论。"
+    },
+    {
+      id: "C2Q5", topic: "真理的绝对性与相对性", focus: "all", multi: false,
+      stem: "牛顿经典力学在宏观低速工程中极其精准，但在高速接近光速或微观量子尺度下需由相对论和量子力学修正。这说明：",
+      opts: ["牛顿力学从头到尾都是谬误", "任何真理都是绝对性与相对性的辩证统一，真理是具体的、有条件的", "科学史上不存在客观真理", "真理会随工程师心情随意改变"],
+      ans: [1], exp: "牛顿力学在适用范围内包含客观绝对内容，但其广度和深度受条件限制，超出适用范围就会转化为谬误，体现了真理的绝对性与相对性统一。"
+    },
+    {
+      id: "C2Q6", topic: "虚拟实践的哲学定性", focus: "all", multi: false,
+      stem: "如今{major}广泛使用数字孪生、仿真软件与元宇宙协同平台进行测试。从马原视角看，这类“虚拟实践”的实质是：",
+      opts: ["彻底脱离物质世界的纯精神虚构", "人类实践活动的派生新形式，依然以现实物质条件和数字化中介为基础", "完全取代现实物质生产实践的终极形态", "不需要遵循客观规律的主观游戏"],
+      ans: [1], exp: "2023版教材明确指出：虚拟实践是伴随信息化产生的实践新形式，是主体与客体通过数字化中介进行的双向对象化活动，归根到底是现实世界的延伸。"
+    }
+  ],
+  ch3: [
+    {
+      id: "C3Q1", topic: "社会存在与社会意识", focus: "all", multi: false,
+      stem: "马克思在《〈政治经济学批判〉序言》中指出：“不是人们的意识决定人们的存在，相反，是人们的社会存在决定人们的意识。”其中构成社会存在决定力量的是：",
+      opts: ["自然地理环境", "人口数量规模", "物质资料的生产方式（生产力与生产关系的统一）", "少数精英的道德观念"],
+      ans: [2], exp: "地理环境和人口因素能加速或延缓社会发展，但不能决定社会性质；物质生产方式是人类社会存在和发展的决定力量。"
+    },
+    {
+      id: "C3Q2", topic: "原著双语：人的本质", focus: "classic", multi: false,
+      quote: "“In its reality it [the human essence] is the ensemble of the social relations.” ——马克思《关于费尔巴哈的提纲》第六条",
+      stem: "马克思指出“人的本质在其现实性上是一切社会关系的总和”。理解现代{major}工程师的职业角色，最科学的视角是：",
+      opts: ["将其看作脱离社会的孤立生物个体", "从其所处的生产方式、协作分工与社会关系网络中去把握", "完全用天生基因决定其社会价值", "只看其头脑中的个人幻想"],
+      ans: [1], exp: "马克思克服了费尔巴哈把人看作抽象孤立个体的缺陷，指出人是在现实社会关系中从事实践活动的具体历史的人。"
+    },
+    {
+      id: "C3Q3", topic: "科学技术社会作用的两重性", focus: "sandbox", multi: true,
+      stem: "【多选题】{example}等前沿科技既极大提升效率，也可能带来安全隐患、生态压力或就业冲击。马克思主义认为科学技术的社会作用：",
+      opts: ["科技革命是推动经济和社会发展的强大杠杆", "科技本身具有两重性，其实际后果受到社会制度、利益关系与人的价值观制约", "在资本主义制度下科技常被用作加强剥削的工具", "应当坚持以人民利益为导向，合理规范并引导科技向善"],
+      ans: [0, 1, 2, 3], exp: "科学技术是先进生产力的集中体现，但并非价值中立的万能药，必须通过合理的社会制度与正确价值观引导科技造福人类。"
+    },
+    {
+      id: "C3Q4", topic: "生产力与生产关系", focus: "exam", multi: false,
+      stem: "马克思名言“手推磨产生的是封建主的社会，蒸汽磨产生的是工业资本家的社会”，深刻揭示了：",
+      opts: ["生产关系决定生产力的发展水平", "生产力状况决定生产关系的性质，生产关系一定要适合生产力状况", "上层建筑可以完全脱离经济基础运行", "技术工具本身直接等同于阶级"],
+      ans: [1], exp: "手推磨、蒸汽磨代表不同发展水平的生产力，生产力决定生产关系的性质及其变革方向。"
+    },
+    {
+      id: "C3Q5", topic: "人民群众创造历史", focus: "all", multi: false,
+      stem: "在重大国家工程（如高铁、大飞机、特高压、国产大模型）攻关中，既离不开总设计师的领军作用，更离不开千千万万一线工程师和产业工人的奋斗。这体现了：",
+      opts: ["英雄史观：历史仅由个别杰出人物创造", "人民群众是历史的创造者，杰出人物的作用必须建立在群众实践与历史规律之上", "个人在历史发展中毫无作用", "群众路线只适用于农业社会"],
+      ans: [1], exp: "唯物史观坚持群众史观，承认杰出人物的重要历史作用，但明确人民群众才是物质财富、精神财富的创造者和社会变革的决定力量。"
+    },
+    {
+      id: "C3Q6", topic: "社会形态更替的统一性与多样性", focus: "all", multi: false,
+      stem: "各国现代化路径各异，中国式现代化走出了一条不同于西方的新道路，但依然遵循人类社会发展一般规律。这体现了社会形态更替的：",
+      opts: ["统一性与多样性的辩证统一", "纯粹偶然性，毫无规律可循", "机械宿命论，所有国家步骤完全一致", "主观意志决定论"],
+      ans: [0], exp: "社会形态更替总体规律具有统一性，但在具体国家与民族的过渡形式、顺序和道路上呈现出丰富多样性。"
+    }
+  ],
+  ch4: [
+    {
+      id: "C4Q1", topic: "资本主义基本矛盾", focus: "all", multi: false,
+      stem: "资本主义经济危机周期性爆发的根本根源在于资本主义的基本矛盾，即：",
+      opts: ["生产社会化与生产资料资本主义私人占有之间的矛盾", "工程师与一线操作工之间的分工矛盾", "国内市场与国际市场的物流矛盾", "商品使用价值与自然属性的矛盾"],
+      ans: [0], exp: "生产社会化与生产资料资本主义私人占有之间的矛盾，集中体现了生产力与生产关系的根本对抗，是经济危机的总根源。"
+    },
+    {
+      id: "C4Q2", topic: "基本矛盾的两个具体表现", focus: "exam", multi: true,
+      stem: "【多选题】在{major}产业中，资本主义基本矛盾在生产上的两个主要具体表现为：",
+      opts: ["个别企业内部生产的有组织性与整个社会生产的无政府状态之间的矛盾", "生产无限扩大的趋势与劳动人民有支付能力的需求相对缩小之间的矛盾", "具体劳动与使用价值完全对立的矛盾", "固定资本与流动资本物理寿命相同的矛盾"],
+      ans: [0, 1], exp: "单个工厂内部管理极度精密，但全行业盲目扩产处于无政府状态；同时产能无限扩大而广大劳动者有效购买力相对缩小。"
+    },
+    {
+      id: "C4Q3", topic: "危机周期性的物质基础", focus: "sandbox", multi: false,
+      stem: "【高频考点】资本主义经济危机之所以呈现“危机→萧条→复苏→高涨”的周期性爆发，其周期性的物质基础是：",
+      opts: ["劳动者工资水平的固定不变", "大规模的固定资本（机器设备、生产线等）更新换代", "自然界气候的周期性变化", "纸币印刷数量的随机变动"],
+      ans: [1], exp: "固定资本（如机床、服务器、产线设备）的使用寿命与集中更新，一方面在萧条期拉动生产资料需求促成复苏高涨，另一方面又为下一次产能过剩埋下伏笔。"
+    },
+    {
+      id: "C4Q4", topic: "不变资本与自动化真相", focus: "sandbox", multi: false,
+      stem: "某企业在{example}中投入巨资引入全自动设备后利润大增。根据马克思剩余价值理论，关于自动化设备的正确认识是：",
+      opts: ["自动化机器自己就能直接创造出源源不断的剩余价值", "机器属于不变资本(c)，只转移自身旧价值；剩余价值的唯一源泉仍是雇佣工人的活劳动", "只要全部换成机器，资本家就能永远避免利润率下降", "购买机器的资本属于可变资本(v)"],
+      ans: [1], exp: "生产自动化条件下，不变资本(c)不发生价值增殖，剩余价值依然来源于活劳动（包括高素质科技人员与操作者的复杂劳动）及行业超额剩余价值。"
+    },
+    {
+      id: "C4Q5", topic: "原著双语：由物见人", focus: "classic", multi: false,
+      quote: "“Economics is not concerned with things but with relations between persons, and in the final analysis between classes; these relations however are always bound to things and appear as things.” ——恩格斯《卡尔·马克思〈政治经济学批判〉》",
+      stem: "恩格斯这段经典原著论述提醒我们，看待{example}中的资本、机器与商品价格时应当：",
+      opts: ["把机器和资本仅仅看作纯物理对象", "透过物的外壳，揭示其背后人与人、阶级与阶级之间的社会生产关系", "认为商品拜物教是人类永恒无法克服的自然规律", "把经济学等同于纯机械物理学"],
+      ans: [1], exp: "马克思主义政治经济学强调“由物见人”，资本本质上是以物为中介的社会生产关系，而非单纯的机器或货币本身。"
+    },
+    {
+      id: "C4Q6", topic: "货币职能与危机连锁", focus: "exam", multi: false,
+      stem: "某重工产业链上下游普遍采用赊购赊销（延期支付），一旦终端产品滞销违约，整条供应链瞬间陷入连锁破产。这说明货币的哪一职能加深了经济危机的可能性？",
+      opts: ["价值尺度", "贮藏手段", "支付手段", "世界货币"],
+      ans: [2], exp: "流通手段使买卖分离包含了危机的形式可能性，而支付手段形成的债权债务链条进一步扩大了商品经济矛盾，加深了危机爆发的连锁风险。"
+    }
+  ],
+  ch57: [
+    {
+      id: "C5Q1", topic: "垄断与竞争的关系", focus: "all", multi: false,
+      stem: "在当今全球{major}与科技巨头高度垄断的格局下，关于“垄断与竞争”的关系，马克思主义认为：",
+      opts: ["垄断形成后，市场竞争就被彻底消灭了", "垄断不能消除竞争，反而使竞争范围更广、手段更多样、程度更加激烈", "垄断价格完全否定了价值规律", "垄断利润完全来自企业内部技术创新，不存在剥削"],
+      ans: [1], exp: "垄断没有消除竞争的经济条件，垄断组织内部、垄断组织之间及与非垄断企业之间依然存在更剧烈复杂的竞争。"
+    },
+    {
+      id: "C5Q2", topic: "当代资本主义新变化的实质", focus: "exam", multi: false,
+      stem: "二战后西方发达国家在科技革命推动下实行了员工持股、社会福利与政府宏观干预等调整。这些新变化的实质是：",
+      opts: ["资本主义已经和平演变为社会主义", "在资本主义制度基本框架内的自我调节，没有改变其私有制本质与基本矛盾", "彻底消除了贫富分化与经济危机", "资产阶级主动放弃了对生产资料的占有"],
+      ans: [1], exp: "当代资本主义的新变化是在资本主义基本制度框架内的局部调整，未能从根本上改变资本主义生产关系的剥削实质与基本矛盾。"
+    },
+    {
+      id: "C5Q3", topic: "原著双语：现实的运动", focus: "classic", multi: false,
+      quote: "“We call communism the real movement which abolishes the present state of things. The conditions of this movement result from the premises now in existence.” ——马克思、恩格斯《德意志意识形态》",
+      stem: "马恩指出“共产主义是消灭现存状况的现实的运动”，这告诉当代青年学生应当：",
+      opts: ["把共产主义当作遥不可及的抽象乌托邦空谈", "立足当下现实前提，投身科技创新与中国式现代化具体实践", "等待未来社会自动到来，无需任何努力", "用教条式细节去框死未来社会蓝图"],
+      ans: [1], exp: "共产主义不是脱离现实的空想，而是立足现有历史前提、不断解决现实矛盾并推动社会进步的现实运动。"
+    },
+    {
+      id: "C5Q4", topic: "中国式现代化的特征", focus: "all", multi: true,
+      stem: "【多选题】{major}作为国家实体经济与科技自立自强的支柱，直接服务于中国式现代化。中国式现代化的鲜明特征包括：",
+      opts: ["人口规模巨大与全体人民共同富裕", "物质文明和精神文明相协调", "人与自然和谐共生", "走和平发展道路"],
+      ans: [0, 1, 2, 3], exp: "2023版教材明确概括了中国式现代化的五大中国特色，拓展了发展中国家走向现代化的途径。"
+    },
+    {
+      id: "C5Q5", topic: "科学社会主义的创立基石", focus: "exam", multi: false,
+      stem: "马克思一生有两个伟大发现，使社会主义由空想变为科学，它们分别是：",
+      opts: ["细胞学说与能量守恒定律", "唯物史观与剩余价值学说", "古典力学与微积分", "相对论与量子力学"],
+      ans: [1], exp: "唯物史观揭示了人类社会发展的一般规律，剩余价值学说揭示了资本主义剥削的秘密，共同奠定了科学社会主义的理论基石。"
+    },
+    {
+      id: "C5Q6", topic: "人的自由全面发展", focus: "sandbox", multi: false,
+      stem: "面对AI和高度自动化带来的“闲暇时间增多”，在未来共产主义社会中，劳动与人的关系将发生怎样的根本转变？",
+      opts: ["人类完全不再从事任何创造性活动", "消除旧式分工束缚，劳动从单纯谋生手段变为生活的第一需要，实现人的自由全面发展", "人继续沦为机器系统的附属螺丝钉", "贫富差距随着自动化进一步拉大"],
+      ans: [1], exp: "在未来新社会，生产力高度发达使人们摆脱片面分工束缚，劳动成为自主自觉、确证人的本质力量的第一需要。"
+    }
+  ]
+};
+
+/* ============================================================================
+   3. APPLICATION CONFIG & STATE
+============================================================================ */
+
+const ALL_POINTS=Object.values(KNOWLEDGE).flatMap(c=>c.sections.flatMap(s=>s.points));
+const POINT_INDEX=Object.fromEntries(ALL_POINTS.map(p=>[p.id,p]));
+const ORIGINAL_POOLS={...QUESTION_POOL};
+// Split the combined fifth–seventh chapter bank; keep original questions with their matching chapter.
+QUESTION_POOL.ch0=[];
+QUESTION_POOL.ch5=ORIGINAL_POOLS.ch57.slice(0,2);
+QUESTION_POOL.ch6=ORIGINAL_POOLS.ch57.slice(3,5);
+QUESTION_POOL.ch7=[ORIGINAL_POOLS.ch57[2],ORIGINAL_POOLS.ch57[5]];
+for(const [k,c] of Object.entries(KNOWLEDGE)) CHAPTERS[k]={...(CHAPTERS[k]||CHAPTERS.ch57),name:c.name};
+const EXACT_QUESTIONS={
+ '1-3':['C1Q1'],'1-15':['C1Q2'],'1-29':['C1Q4'],'1-34':['C1Q5'],'1-35':['C1Q5'],'1-14':['C1Q6'],
+ '2-3':['C2Q1'],'2-32':['C2Q2'],'2-4':['C2Q3'],'2-12':['C2Q4'],'2-14':['C2Q4'],'2-21':['C2Q5'],'2-5':['C2Q6'],
+ '3-7':['C3Q1'],'3-36':['C3Q2'],'3-34':['C3Q3'],'3-12':['C3Q4'],'3-38':['C3Q5'],'3-22':['C3Q6'],
+ '4-55':['C4Q1','C4Q2'],'4-57':['C4Q3'],'4-30':['C4Q4'],'4-36':['C4Q4'],'4-9':['C4Q6'],
+ '5-3':['C5Q1'],'5-24':['C5Q2'],'6-25':['C5Q4'],'6-3':['C5Q5'],'7-5':['C5Q6']
+};
+function selectedSection(){return KNOWLEDGE[lessonConfig.ch].sections.find(s=>s.id===lessonConfig.sec);}
+function selectedPoint(){const p=POINT_INDEX[lessonConfig.kp];return p&&p.ch===lessonConfig.ch&&p.section===lessonConfig.sec?p:null;}
+function scopePoints(){const p=selectedPoint(), sec=selectedSection();return p?[p]:sec?sec.points:KNOWLEDGE[lessonConfig.ch].sections.flatMap(s=>s.points);}
+function scopeName(){return selectedPoint()?.name||selectedSection()?.name||KNOWLEDGE[lessonConfig.ch].name;}
+function lessonName(){return KNOWLEDGE[lessonConfig.ch].name+(lessonConfig.sec?' · '+scopeName():'');}
+function useOriginalSandbox(){
+ const id=selectedPoint()?.id;
+ if(id)return ['1-32','1-33','2-23','4-56','7-5'].includes(id);
+ return !lessonConfig.sec&&['ch1','ch2','ch3','ch4'].includes(lessonConfig.ch);
+}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function nearbyPoints(p){
+ const sec=KNOWLEDGE[p.ch].sections.find(s=>s.id===p.section);
+ const candidates=[...sec.points.filter(x=>x.group===p.group),...sec.points,...KNOWLEDGE[p.ch].sections.flatMap(s=>s.points),...ALL_POINTS];
+ return [...new Map(candidates.filter(x=>x.id!==p.id&&x.name!==p.name&&x.body!==p.body).map(x=>[x.id,x])).values()].slice(0,3);
+}
+function sourceQuestion(p,reverse=false){
+ const other=nearbyPoints(p), opts=[p,...other], offset=(Number(p.id.split('-')[1])+(reverse?2:0))%opts.length;
+ const rotated=opts.slice(offset).concat(opts.slice(0,offset));
+ return {id:'KP'+p.id+(reverse?'R':'F'),topic:p.name,focus:'all',multi:false,
+   stem:reverse?`以下核心表述对应哪个知识点？\n${p.body}`:`关于“${p.name}”，下列哪项是知识清单中对应的核心表述？`,
+   opts:rotated.map(x=>reverse?x.name:x.body),ans:[rotated.findIndex(x=>x.id===p.id)],exp:p.name+'：'+p.body};
+}
+function clozeQuestion(p){
+ const clauses=p.body.split(/[；。]/).map(x=>x.trim()).filter(Boolean);
+ if(clauses.length<2)return null;
+ const answer=clauses[clauses.length-1];
+ const distractors=[...new Set(nearbyPoints(p).map(x=>x.body.split(/[；。]/).map(y=>y.trim()).filter(Boolean).pop()).filter(x=>x&&x!==answer))];
+ if(distractors.length<2)return null;
+ const opts=[answer,...distractors];const shift=(Number(p.id.split('-')[1])+1)%opts.length;const rotated=opts.slice(shift).concat(opts.slice(0,shift));
+ return {id:'KP'+p.id+'C',topic:p.name,focus:'all',multi:false,stem:`按知识清单原表述补全“${p.name}”：${clauses.slice(0,-1).join('；')}；______。`,opts:rotated,ans:[rotated.indexOf(answer)],exp:p.name+'：'+p.body};
+}
+function getCheckpoint(){
+ if(useOriginalSandbox())return CHAPTERS[lessonConfig.ch].sbCheck;
+ const q=sourceQuestion(scopePoints()[0],false);return {...q,ans:q.ans[0]};
+}
+function samplePoints(arr,n){if(arr.length<=n)return arr;return Array.from({length:n},(_,i)=>arr[Math.floor(i*(arr.length-1)/(n-1))]);}
+function syncKnowledgePicker(){
+ const c=KNOWLEDGE[lessonConfig.ch], a=document.getElementById('chapterSelect'), b=document.getElementById('sectionSelect'), k=document.getElementById('pointSelect');
+ a.replaceChildren(...Object.entries(KNOWLEDGE).map(([id,x])=>new Option(x.name,id)));a.value=lessonConfig.ch;
+ b.replaceChildren(new Option('整章复习（不限定节）',''),...c.sections.map(x=>new Option(x.name,x.id)));b.value=lessonConfig.sec||'';
+ const sec=selectedSection(); k.replaceChildren(new Option(sec?'整节复习（不限定知识点）':'请先选择节 / 主题',''));
+ k.disabled=!sec;
+ if(sec){let last=null, parent=k;for(const p of sec.points){if(p.group!==last){last=p.group;parent=p.group?document.createElement('optgroup'):k;if(p.group){parent.label=p.group;k.append(parent);}}parent.append(new Option(p.name,p.id));}}
+ k.value=lessonConfig.kp||'';
+ const p=selectedPoint(), target=document.getElementById('knowledgePreview');
+ target.innerHTML=`<strong>${esc(scopeName())}</strong><p>${p?esc(p.body):`当前范围包含 ${scopePoints().length} 个知识点。`}</p><small>${p?esc(sec.name+(p.group?' · '+p.group:'')): '来源：知识清单；整章保留原有题库并按需补充，整节按知识点生成辨析题。'}</small>`;
+}
+for(const [id,key] of [['chapterSelect','ch'],['sectionSelect','sec'],['pointSelect','kp']])document.getElementById(id).addEventListener('change',e=>{
+ lessonConfig[key]=e.target.value;if(key==='ch')lessonConfig.sec='';if(key!=='kp')lessonConfig.kp='';syncKnowledgePicker();updateStudioOutput();
+});
+
+const STORAGE_KEY = "marx_eng_studio_records_v1";
+
+let lessonConfig = {
+  ch: "ch4",
+  sec: "",
+  kp: "",
+  major: "mech",
+  focus: "sandbox",
+  note: "",
+  department: "",
+  majorLabel: "",
+  focusLabel: "沙盘",
+  customQ: null // { stem, optA, optB }
+};
+
+let isStudentLockedMode = false;
+let stuSession = null; // { name, sid, cls, startTime, elapsed, sbDone, sbOk, qList, qIdx, qAns, combo, maxCombo }
+let timerId = null;
+let lastStuRecord = null;
+
+const CLASSROOM_KEY = "marx_eng_current_classroom_v2";
+let activeClassroom = null, studentRoom = "", remoteRecords = [], pollTimer = null, refreshBusy = false, lastCloudPayload = null, submitting = false, teacherRows = [];
+const ONLINE = /^https?:$/.test(location.protocol);
+const classroomValid = r => r && /^[0-9a-f]{32}$/.test(r.classroom_id) && /^[0-9a-f]{64}$/.test(r.teacher_token);
+function readClassroom() {try {const r=JSON.parse(localStorage.getItem(CLASSROOM_KEY));return classroomValid(r)?r:null;}catch{return null;}}
+function randomId(){return Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');}
+async function createClassroom(force=false){
+  if(isStudentLockedMode || !ONLINE) return;
+  const btn=document.getElementById('newClassroomBtn'), info=document.getElementById('classroomInfo');
+  btn.disabled=true;
+  try {
+    const saved=force?null:readClassroom();
+    if(saved) activeClassroom=saved;
+    else {
+      const response=await fetch('/api/game-classrooms',{method:'POST',cache:'no-store'});
+      if(!response.ok)throw Error('HTTP '+response.status);
+      const data=await response.json();if(!classroomValid(data))throw Error('课堂编号无效');
+      activeClassroom=data;
+      try{localStorage.setItem(CLASSROOM_KEY,JSON.stringify(data));}catch{showToast('浏览器禁止存储课堂凭证，刷新后可能无法找回课堂。');}
+    }
+    remoteRecords=[];
+    info.textContent='当前课堂：'+activeClassroom.classroom_id.slice(0,8)+' · 手机交卷后自动汇总';
+    updateStudioOutput();
+    if(document.getElementById('view-teacher').classList.contains('active')){renderTeacherDashboard();refreshCloud();}
+  }catch(e){info.textContent='课堂连接失败，点击“开启新课堂”重试。';}
+  finally{btn.disabled=false;}
+}
+function recordRoom(){return isStudentLockedMode?studentRoom:(activeClassroom?.classroom_id||'');}
+function normalizedCloud(row){
+  const a=row.answers||{};const t=new Date(row.submitted_at);
+  return {id:row.session_id,room:row.session_id.split('.')[0],name:row.student_name,sid:row.student_code,cls:a.student_class||'',chName:a.lesson_name||[row.chapter,row.knowledge_point].filter(Boolean).join(' · '),majorName:row.major||'',score:Number(row.score)||0,sbOk:!!a.sandbox_correct,okCnt:Number(a.correct_count)||0,totalQ:Number(a.question_count)||0,maxCombo:Number(a.max_combo)||0,duration:Number(a.duration_seconds)||0,submittedAt:isNaN(t.getTime())?'':t.toLocaleString('zh-CN',{hour12:false}),topics:a.topics||{},responses:a.responses||[],cloud:true};
+}
+async function refreshCloud(){
+  if(isStudentLockedMode || !activeClassroom || refreshBusy || !document.getElementById('view-teacher').classList.contains('active'))return;
+  const current=activeClassroom, status=document.getElementById('cloudDashboardStatus');refreshBusy=true;
+  try{
+    const response=await fetch('/api/game-results/'+current.classroom_id,{headers:{'X-Teacher-Token':current.teacher_token},cache:'no-store'});
+    if(!response.ok)throw Error('HTTP '+response.status);
+    const data=await response.json();if(activeClassroom!==current)return;
+    // On temporary database outages keep previously loaded records as well.
+    const merged=new Map(remoteRecords.map(r=>[r.id,r]));
+    for(const row of data.records||[]){const r=normalizedCloud(row);merged.set(r.id,r);}
+    remoteRecords=Array.from(merged.values());
+    status.textContent='课堂 '+current.classroom_id.slice(0,8)+' ｜ 已同步 '+remoteRecords.length+' 份答卷 ｜ '+new Date().toLocaleTimeString('zh-CN')+' ｜ '+(data.storage==='supabase'?'云端连接正常':'服务器暂存（云数据库未配置或暂不可用，重启可能丢失暂存记录）');
+    renderTeacherDashboard();
+  }catch(e){if(activeClassroom===current)status.textContent='同步暂时失败，保留已加载成绩；将自动重试。'+e.message;}
+  finally{refreshBusy=false;}
+}
+document.getElementById('newClassroomBtn').addEventListener('click',()=>{if(activeClassroom&&!confirm('开启新课堂将切换至新二维码和空白看板。请先导出旧课堂成绩。继续？'))return;createClassroom(true);});
+document.getElementById('refreshCloudBtn').addEventListener('click',refreshCloud);
+function dashboardRecords(){
+  const room=recordRoom();const local=loadRecords().filter(r=>!room||r.room===room);
+  const map=new Map(local.map(r=>[r.id||[r.sid,r.submittedAt].join('|'),r]));
+  for(const r of remoteRecords)if(r.room===room)map.set(r.id,r);
+  return Array.from(map.values());
+}
+function filterDashboard(all){const kw=document.getElementById('tSearchInp').value.trim().toLowerCase();return all.filter(r=>[r.name,r.sid,r.cls,r.chName,r.majorName].some(v=>String(v||'').toLowerCase().includes(kw)));}
+
+function showToast(msg) {
+  const box = document.getElementById("toastBox");
+  box.textContent = msg;
+  box.classList.add("show");
+  setTimeout(() => box.classList.remove("show"), 2600);
+}
+function fmtTime(sec) {
+  return String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
+}
+function openModal(id) { document.getElementById(id).classList.add("open"); }
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+function switchView(vid) {
+  if(isStudentLockedMode && ["view-teacher","view-studio"].includes(vid)) return;
+  if(pollTimer){clearInterval(pollTimer);pollTimer=null;}
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById(vid).classList.add("active");
+  ["navStudioBtn", "navStudentBtn", "navTeacherBtn"].forEach(id => document.getElementById(id).classList.remove("btn-active"));
+  if (vid === "view-studio") document.getElementById("navStudioBtn").classList.add("btn-active");
+  if (vid === "view-signin" || vid === "view-game" || vid === "view-result") document.getElementById("navStudentBtn").classList.add("btn-active");
+  if (vid === "view-teacher") {
+    document.getElementById("navTeacherBtn").classList.add("btn-active");
+    renderTeacherDashboard();
+    if(activeClassroom){refreshCloud();pollTimer=setInterval(refreshCloud,4000);}else if(ONLINE){document.getElementById("cloudDashboardStatus").textContent="等待课堂连接；请在备课页开启课堂。";pollTimer=setInterval(refreshCloud,4000);}
+  }
+}
+
+/* ============================================================================
+   4. TEACHER STUDIO: CONFIG + URL ENCODING + OFFLINE QR GENERATION
+============================================================================ */
+function bindChipGroup(groupId, key) {
+  document.querySelectorAll(`#${groupId} .chip`).forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(`#${groupId} .chip`).forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      lessonConfig[key] = btn.dataset.val;
+      updateStudioOutput();
+    });
+  });
+}
+bindChipGroup("focusChips", "focus");
+
+function initBaseUrl() {
+  const inp = document.getElementById("inpBaseUrl");
+  const hint = document.getElementById("baseUrlHint");
+  if (location.protocol === "http:" || location.protocol === "https:") {
+    inp.value = location.origin + location.pathname;
+    hint.textContent = "✅ 已自动检测到在线网页地址，下方二维码可直接供全班手机扫码进入！";
+    hint.style.color = "#157347";
+  } else {
+    inp.value = "https://your-course-site.netlify.app/index.html";
+    hint.textContent = "💡 当前为本地离线打开模式：若在教室让全班手机扫码，请把本 HTML 上传至校园网/静态网站后，把真实网址填入上方即可实时更新二维码。";
+  }
+}
+
+function buildShareUrl() {
+  let base = document.getElementById("inpBaseUrl").value.trim();
+  if (!base) base = "https://your-course-site.netlify.app/index.html";
+  const params = new URLSearchParams();
+  params.set("mode", "student");
+  if(recordRoom()) params.set("room",recordRoom());
+  params.set("ch", lessonConfig.ch);
+  if(lessonConfig.sec) params.set("sec",lessonConfig.sec);
+  if(lessonConfig.kp) params.set("kp",lessonConfig.kp);
+  params.set("major", lessonConfig.major);
+  params.set("focus", lessonConfig.focus);
+  if (lessonConfig.department) params.set("dept", lessonConfig.department);
+  if (lessonConfig.majorLabel) params.set("majorLabel", lessonConfig.majorLabel);
+  const note = document.getElementById("inpTeacherNote").value.trim();
+  lessonConfig.note = note;
+  if (note) params.set("note", note);
+
+  const cStem = document.getElementById("customQStem").value.trim();
+  const cA = document.getElementById("customOptA").value.trim();
+  const cB = document.getElementById("customOptB").value.trim();
+  if (cStem && cA && cB) {
+    lessonConfig.customQ = { stem: cStem, optA: cA, optB: cB };
+    params.set("cq", JSON.stringify([cStem,cA,cB]));
+  } else {
+    lessonConfig.customQ = null;
+  }
+  return base.split(/[?#]/)[0] + "?" + params.toString();
+}
+
+function updateStudioOutput() {
+  const chObj = CHAPTERS[lessonConfig.ch];
+  const mjObj = MAJORS[lessonConfig.major];
+  const focusMap = { sandbox: "沙盘", classic: "概念辨析", exam: "易错题速通" };
+
+  const majorDisplay = [lessonConfig.department, lessonConfig.majorLabel].filter(Boolean).join(" / ") || "尚未从首页选择院系专业";
+  document.getElementById("qrTitle").textContent = `${scopeName()} × ${majorDisplay}`;
+  document.getElementById("qrSub").textContent = `侧重点：${focusMap[lessonConfig.focus]}`;
+
+  const url = buildShareUrl();
+  if(ONLINE && !isStudentLockedMode && !activeClassroom){document.getElementById("generatedUrlBox").textContent="等待课堂编号，请稍后或点击开启新课堂";for(const id of ["qrCanvas","qrCanvasBig"])document.getElementById(id).style.display="none";document.getElementById("fullscreenQrBtn").disabled=true;document.getElementById("copyLinkBtn").disabled=true;return;}
+  document.getElementById("copyLinkBtn").disabled=false;
+  if(url.includes("your-course-site.netlify.app"))document.getElementById("qrSub").textContent += " · 示例二维码，部署后可扫码";
+  document.getElementById("generatedUrlBox").textContent = url;
+
+  // Render offline QR code on both normal & big modal canvas
+  try {for(const id of ['qrCanvas','qrCanvasBig']){const cv=document.getElementById(id);MiniQR.renderToCanvas(cv,url);cv.style.display='block';} document.getElementById('fullscreenQrBtn').disabled=false;}
+  catch(e){for(const id of ['qrCanvas','qrCanvasBig'])document.getElementById(id).style.display='none';document.getElementById('fullscreenQrBtn').disabled=true;showToast('链接过长，无法生成二维码；请缩短教师提示或自拟题，或直接复制链接。');}
+  document.getElementById("modalQrTitle").textContent = `${scopeName()} · ${majorDisplay}`;
+  document.getElementById("modalQrSub").textContent = `侧重点：${focusMap[lessonConfig.focus]}`;
+
+  const qCount = buildLessonQuestions().length;
+  document.getElementById("assemblySummary").innerHTML = `
+    • <strong>本课范围：</strong>${esc(lessonName())}<br>
+    • <strong>第一关：</strong>${useOriginalSandbox()?chObj.sbTitle:"知识卡片 + 核心表述辨析"}<br>
+    • <strong>学生院系与专业：</strong>${esc(majorDisplay)}<br>
+    • <strong>定制闯关题数：</strong>${qCount} 题${lessonConfig.customQ ? "（含老师自拟题）" : ""} + 第一关诊断题
+  `;
+}
+
+document.getElementById("generateBtn").addEventListener("click", () => {
+  updateStudioOutput();
+  showToast("已重新生成本课专属游戏配置与离线二维码！");
+});
+document.getElementById("inpBaseUrl").addEventListener("input", updateStudioOutput);
+document.getElementById("inpTeacherNote").addEventListener("input", updateStudioOutput);
+for(const id of ["customQStem","customOptA","customOptB"]) document.getElementById(id).addEventListener("change",updateStudioOutput);
+document.getElementById("fullscreenQrBtn").addEventListener("click", () => openModal("qrModal"));
+document.getElementById("copyLinkBtn").addEventListener("click", () => {
+  const txt = document.getElementById("generatedUrlBox").textContent;
+  navigator.clipboard ? navigator.clipboard.writeText(txt).then(() => showToast("已复制学生直达链接！")) : showToast("请手动复制框内链接");
+});
+document.getElementById("launchPreviewBtn").addEventListener("click", () => {
+  updateStudioOutput();
+  openStudentEntry();
+});
+
+/* ============================================================================
+   5. STUDENT SIGN-IN & DYNAMIC GAME ENGINE
+============================================================================ */
+function openStudentEntry() {
+  if (timerId) clearInterval(timerId);
+  const chObj = CHAPTERS[lessonConfig.ch];
+  const mjObj = MAJORS[lessonConfig.major];
+  const studentMajorDisplay = [lessonConfig.department, lessonConfig.majorLabel].filter(Boolean).join(" / ") || "尚未从首页选择院系专业";
+  document.getElementById("signInBadge").textContent = `${studentMajorDisplay} · ${chObj.name}`;
+  document.getElementById("signInTitle").textContent = `${scopeName()} · 互动闯关签到`;
+  document.getElementById("signInNote").textContent = lessonConfig.note ? `📢 老师本课重点提示：${lessonConfig.note}` : "请填写真实信息开始本节课互动实验与闯关。";
+  const classMajorLabel = lessonConfig.majorLabel || lessonConfig.department || "";
+  document.getElementById("stuCls").value = classMajorLabel ? classMajorLabel.slice(0, 8) + "（请补充班级）" : "";
+  document.getElementById("studentStatusPills").style.display = "none";
+  if (!isStudentLockedMode) document.getElementById("topNavPills").style.display = "flex";
+  switchView("view-signin");
+}
+
+function buildLessonQuestions() {
+  const mjObj = MAJORS[lessonConfig.major];
+  const p=selectedPoint(), sec=selectedSection(), pool=QUESTION_POOL[lessonConfig.ch];
+  let originals=pool;
+  if(sec){const ids=new Set(scopePoints().flatMap(x=>EXACT_QUESTIONS[x.id]||[])); originals=pool.filter(q=>ids.has(q.id));}
+  const selectedMajorName = lessonConfig.majorLabel || String(lessonConfig.department || "").replace(/学院$/, "") || mjObj.name;
+  let base=originals.map(q=>({...q,stem:q.stem.replace(/\{major\}/g,selectedMajorName).replace(/\{example\}/g,mjObj.example)}));
+  if(p){base.push(sourceQuestion(p,true));const cloze=clozeQuestion(p);if(cloze)base.push(cloze);if(useOriginalSandbox())base.push(sourceQuestion(p,false));}
+  else if(sec){base.push(...scopePoints().map(x=>sourceQuestion(x,true)));}
+  else if(!['ch1','ch2','ch3','ch4'].includes(lessonConfig.ch)){base.push(...samplePoints(scopePoints(),6).map(x=>sourceQuestion(x,true)));}
+  // Prioritize questions matching teacher focus
+  base.sort((a, b) => {
+    const sa = a.focus === lessonConfig.focus ? 0 : 1;
+    const sb = b.focus === lessonConfig.focus ? 0 : 1;
+    return sa - sb;
+  });
+  if (lessonConfig.customQ) {
+    base.unshift({
+      id: "CUSTOM", topic: "教师本课自拟重点", focus: "all", multi: false,
+      stem: "【老师本课特设题】" + lessonConfig.customQ.stem,
+      opts: [lessonConfig.customQ.optA, lessonConfig.customQ.optB],
+      ans: [0],
+      exp: "本题为任课教师根据本节课侧重点实时追加的课堂思考题。"
+    });
+  }
+  return base;
+}
+
+document.getElementById("beginChallengeBtn").addEventListener("click", () => {
+  const name = document.getElementById("stuName").value.trim();
+  const sid  = document.getElementById("stuSid").value.trim();
+  const cls  = document.getElementById("stuCls").value.trim();
+  if (!name || !sid || !cls) {
+    document.getElementById("signInErr").style.display = "block";
+    return;
+  }
+  document.getElementById("signInErr").style.display = "none";
+
+  stuSession = {
+    name, sid, cls,
+    startTime: Date.now(),
+    elapsed: 0,
+    sbDone: false,
+    sbOk: false,
+    qList: buildLessonQuestions(),
+    qIdx: 0,
+    qAns: {},
+    combo: 0,
+    maxCombo: 0
+  };
+
+  document.getElementById("studentStatusPills").style.display = "flex";
+  document.getElementById("stuTopName").textContent = `${name} (${sid})`;
+  document.getElementById("stuTopCombo").textContent = "0";
+  document.getElementById("stuTopTimer").textContent = "00:00";
+
+  if (timerId) clearInterval(timerId);
+  timerId = setInterval(() => {
+    stuSession.elapsed++;
+    document.getElementById("stuTopTimer").textContent = fmtTime(stuSession.elapsed);
+  }, 1000);
+
+  setupSandboxStage();
+  document.getElementById("game-stage-1").style.display = "block";
+  document.getElementById("game-stage-2").style.display = "none";
+  document.getElementById("st1").className = "step-pill active";
+  document.getElementById("st2").className = "step-pill";
+  document.getElementById("st3").className = "step-pill";
+  switchView("view-game");
+});
+
+/* ---- Stage 1: Dynamic Sandbox per Chapter ---- */
+function setupSandboxStage() {
+  const chObj = CHAPTERS[lessonConfig.ch], original=useOriginalSandbox();
+  const card=document.getElementById('sourceLearningCard');
+  document.getElementById('sandboxGrid').style.display=original?'grid':'none';
+  document.getElementById('sbPresetBtn').style.display=original?'inline-flex':'none';
+  card.style.display=original?'none':'block';
+  document.getElementById('st1').textContent=original?'① 互动沙盘 (20分)':'① 知识学习与辨析 (20分)';
+  document.getElementById('sbCheckTitle').textContent=original?'✅ 沙盘实操诊断题（20分，作答后解锁第二关）':'✅ 知识辨析题（20分，作答后解锁第二关）';
+  document.getElementById('backToSbBtn').textContent=original?'← 回看实验沙盘':'← 回看知识卡片';
+  card.innerHTML=`<strong>${esc(scopeName())} · 核心知识</strong>`+scopePoints().slice(0,1).map(p=>`<p><b>${esc(p.name)}：</b>${esc(p.body)}</p>`).join('')+'<small>来源：所提供的2023年版知识清单；本知识点暂无专属参数实验，使用核心概念辨析。</small>';
+  document.getElementById("sbTitle").textContent = original?chObj.sbTitle:'📘 '+scopeName()+' · 知识卡片';
+  document.getElementById("sbSub").textContent = original?chObj.sbSub:"阅读核心表述，完成本课知识辨析，再进入闯关。";
+
+  const ctrlHtml = chObj.sbControls.map(c => `
+    <div class="control-box">
+      <div class="control-head">
+        <span>${c.label}</span>
+        <span class="control-val" id="val_${c.id}">${c.val}${c.unit}</span>
+      </div>
+      <input type="range" id="sl_${c.id}" min="${c.min}" max="${c.max}" value="${c.val}">
+      <div class="hint">${c.hint}</div>
+    </div>
+  `).join("");
+  document.getElementById("sbControls").innerHTML = ctrlHtml;
+
+  chObj.sbControls.forEach(c => {
+    document.getElementById(`sl_${c.id}`).addEventListener("input", renderSandboxVisual);
+  });
+
+  // Checkpoint Q
+  const checkpoint=getCheckpoint();
+  document.getElementById("sbCheckStem").textContent = checkpoint.stem;
+  const letters = ["A", "B", "C", "D"];
+  document.getElementById("sbCheckOpts").innerHTML = checkpoint.opts.map((o, i) => `
+    <button class="opt-btn" onclick="answerSbCheck(${i})">
+      <strong style="color:var(--primary);font-family:var(--mono);">${letters[i]}.</strong>
+      <span>${esc(o)}</span>
+    </button>
+  `).join("");
+  document.getElementById("sbCheckFb").className = "feedback";
+  document.getElementById("toStage2Btn").style.display = "none";
+
+  if(original)renderSandboxVisual();
+}
+
+document.getElementById("sbPresetBtn").addEventListener("click", () => {
+  const chObj = CHAPTERS[lessonConfig.ch];
+  const p1 = document.getElementById("sl_p1"), p2 = document.getElementById("sl_p2");
+  if (chObj.sandboxType === "dialectics") { p1.value = 88; p2.value = 70; }
+  else if (chObj.sandboxType === "practice") { p1.value = 9; p2.value = 85; }
+  else if (chObj.sandboxType === "vector") { p1.value = 95; p2.value = 0; }
+  else if (chObj.sandboxType === "crisis") { p1.value = 92; p2.value = 86; }
+  else { p1.value = 90; p2.value = 90; }
+  renderSandboxVisual();
+});
+
+function renderSandboxVisual() {
+  const chObj = CHAPTERS[lessonConfig.ch];
+  const v1 = +document.getElementById("sl_p1").value;
+  const v2 = +document.getElementById("sl_p2").value;
+  document.getElementById("val_p1").textContent = v1 + chObj.sbControls[0].unit;
+  document.getElementById("val_p2").textContent = v2 + chObj.sbControls[1].unit;
+
+  const canvas = document.getElementById("sbCanvas");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  // Blueprint grid
+  ctx.strokeStyle = "rgba(158, 31, 36, 0.08)";
+  ctx.lineWidth = 1;
+  for (let x = 0; x <= W; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y <= H; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+  const diag = document.getElementById("sbDiag");
+  let warn = false, msg = "";
+
+  if (chObj.sandboxType === "dialectics") {
+    document.getElementById("sbCanvasTitle").textContent = "量变累积与“度”的关节点跃迁曲线";
+    const threshX = 40 + (v2 / 100) * (W - 80);
+    const curX = 40 + (v1 / 100) * (W - 80);
+    // Threshold line
+    ctx.strokeStyle = "#f43f5e"; ctx.setLineDash([5, 5]); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(threshX, 20); ctx.lineTo(threshX, H - 25); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#9e1f24"; ctx.font = "bold 12px monospace";
+    ctx.fillText(`关节点(度)=${v2}%`, threshX - 42, 16);
+
+    // Curve
+    ctx.strokeStyle = v1 > v2 ? "#c62828" : "#9e1f24"; ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let x = 40; x <= W - 40; x++) {
+      const pct = ((x - 40) / (W - 80)) * 100;
+      const y = pct <= v2 ? (H - 45 - pct * 0.7) : (H - 45 - v2 * 0.7 - Math.pow(pct - v2, 1.35) * 2.2);
+      if (x === 40) ctx.moveTo(x, Math.max(25, y)); else ctx.lineTo(x, Math.max(25, y));
+    }
+    ctx.stroke();
+    const curY = v1 <= v2 ? (H - 45 - v1 * 0.7) : Math.max(28, H - 45 - v2 * 0.7 - Math.pow(v1 - v2, 1.35) * 2.2);
+    ctx.fillStyle = v1 > v2 ? "#c62828" : "#157347";
+    ctx.beginPath(); ctx.arc(curX, curY, 7, 0, Math.PI * 2); ctx.fill();
+
+    if (v1 > v2) {
+      warn = true;
+      msg = `<strong>⚠️【突破关节点，发生质变！】</strong>当前载荷 (${v1}%) 已超越安全阈值“度” (${v2}%)，系统从量变跃迁为根本性质变。工程设计必须坚守底线思维与适度原则！`;
+    } else {
+      msg = `<strong>✅【处于“度”的量变稳态区间】</strong>当前累积 (${v1}%) 位于关节点 (${v2}%) 以内，事物保持原有质的相对稳定性。`;
+    }
+  } else if (chObj.sandboxType === "practice") {
+    document.getElementById("sbCanvasTitle").textContent = "实践—认识—再实践 螺旋逼近真理轨迹";
+    const cx = W / 2, cy = H / 2;
+    ctx.strokeStyle = "#9e1f24"; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    const maxAngle = v1 * Math.PI * 0.85;
+    for (let a = 0; a <= maxAngle; a += 0.08) {
+      const r = 95 * Math.exp(-a * 0.09);
+      const x = cx + Math.cos(a) * r * 1.4;
+      const y = cy + Math.sin(a) * r * 0.85;
+      if (a === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.fillStyle = "#10b981"; ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#157347"; ctx.font = "bold 12px sans-serif"; ctx.fillText("客观真理靶心", cx + 10, cy + 4);
+    const acc = Math.min(99, Math.round(45 + v1 * 5.2));
+    msg = `<strong>【第 ${v1} 轮工程迭代】</strong>真理逼近度：<strong>${acc}%</strong> ｜ 价值尺度权重：<strong>${v2}%</strong>。${v2 < 40 ? "⚠️ 警告：价值尺度偏低，纯技术指标若忽视安全与民生价值将偏离正确方向！" : "✅ 实现了真理尺度（合规律性）与价值尺度（合目的性）的良性统一。"}`;
+    warn = v2 < 40;
+  } else if (chObj.sandboxType === "vector") {
+    document.getElementById("sbCanvasTitle").textContent = "恩格斯历史合力：力的平行四边形合成";
+    const ox = 90, oy = H / 2;
+    const rad = d => d * Math.PI / 180;
+    const x1 = v1 * 1.5, y1 = 0;
+    const x2 = 110 * Math.cos(rad(v2)), y2 = -110 * Math.sin(rad(v2));
+    const rx = x1 + x2, ry = y1 + y2;
+    const drawV = (xA, yA, xB, yB, col, lw, lbl) => {
+      ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw;
+      ctx.beginPath(); ctx.moveTo(xA, yA); ctx.lineTo(xB, yB); ctx.stroke();
+      const ang = Math.atan2(yB - yA, xB - xA);
+      ctx.beginPath(); ctx.moveTo(xB, yB);
+      ctx.lineTo(xB - 9 * Math.cos(ang - 0.5), yB - 9 * Math.sin(ang - 0.5));
+      ctx.lineTo(xB - 9 * Math.cos(ang + 0.5), yB - 9 * Math.sin(ang + 0.5));
+      ctx.closePath(); ctx.fill();
+      ctx.font = "bold 12px monospace"; ctx.fillText(lbl, xB + 5, yB - 5);
+    };
+    ctx.setLineDash([4, 4]); ctx.strokeStyle = "#64748b";
+    ctx.beginPath(); ctx.moveTo(ox + x1, oy + y1); ctx.lineTo(ox + rx, oy + ry); ctx.lineTo(ox + x2, oy + y2); ctx.stroke();
+    ctx.setLineDash([]);
+    drawV(ox, oy, ox + x1, oy + y1, "#9e1f24", 2.5, "F1(生产力)");
+    drawV(ox, oy, ox + x2, oy + y2, "#b8862e", 2.5, "F2(主体选择)");
+    drawV(ox, oy, ox + rx, oy + ry, "#157347", 4, "F合");
+    const rMag = Math.round(Math.hypot(rx, ry));
+    msg = Math.abs(v2) <= 25
+      ? `<strong>✅【规律与选择同向共振】</strong>历史合力高达 <strong>${rMag}</strong>！顺应科技与生产力客观规律的主体选择，能极大推动社会进步。`
+      : `<strong>⚠️【方向偏离产生内耗】</strong>夹角达 ${v2}°，历史合力衰减为 <strong>${rMag}</strong>。违背客观规律的主观意志会造成巨大的社会摩擦与内耗。`;
+    warn = Math.abs(v2) > 55;
+  } else if (chObj.sandboxType === "crisis") {
+    document.getElementById("sbCanvasTitle").textContent = "资本主义经济危机周期曲线（危机→萧条→复苏→高涨）";
+    const risk = Math.min(100, Math.round(v1 * 0.55 + v2 * 0.55));
+    const midY = H * 0.56, amp = 38 + (risk / 100) * 42;
+    ctx.strokeStyle = risk >= 75 ? "#c62828" : "#9e1f24"; ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let x = 24; x <= W - 24; x++) {
+      const t = ((x - 24) / (W - 48)) * Math.PI * 2.2;
+      const y = midY - Math.sin(t - 0.5) * amp;
+      if (x === 24) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.fillStyle = "#4a3f38"; ctx.font = "bold 12px sans-serif";
+    ctx.fillText("高涨", 82, 36); ctx.fillText("💥危机", 195, H - 18); ctx.fillText("萧条", 300, H - 30); ctx.fillText("复苏(设备更新)", 365, 42);
+    warn = risk >= 75;
+    msg = warn
+      ? `<strong>⚠️【相对过剩危机爆发！风险指数 ${risk}/100】</strong>盲目扩产(${v1}%)叠加自动化排挤工人(${v2}%)，生产无限扩大与有支付能力需求相对缩小的矛盾彻底激化！`
+      : `<strong>【当前周期风险指数 ${risk}/100】</strong>试着把扩产率与自动化排挤率拉高，亲眼观察周期性危机的剧烈震荡。`;
+  } else {
+    document.getElementById("sbCanvasTitle").textContent = "社会福利普惠与人的自由发展对比柱状图";
+    const wealth = Math.round(v1 * 1.4);
+    const shared = Math.round(wealth * (v2 / 100));
+    const monopolized = wealth - shared;
+    const drawBar = (x, val, col, lbl) => {
+      const bh = Math.min(150, val * 1.1);
+      ctx.fillStyle = col; ctx.fillRect(x, H - 40 - bh, 76, bh);
+      ctx.fillStyle = "#26211e"; ctx.font = "bold 12px sans-serif"; ctx.fillText(lbl, x - 4, H - 18);
+      ctx.font = "bold 13px monospace"; ctx.fillText(val, x + 24, H - 46 - bh);
+    };
+    drawBar(70, wealth, "#9e1f24", "科技总财富");
+    drawBar(200, shared, "#157347", "全民共享/自由时间");
+    drawBar(330, monopolized, "#b8862e", "垄断集中/两极分化");
+    warn = v2 < 45;
+    msg = warn
+      ? `<strong>⚠️【资本垄断失衡预警】</strong>科技创造的总财富高达 ${wealth}，但因缺乏公有制与共同富裕调节，${monopolized} 被少数寡头独占，加剧社会撕裂！`
+      : `<strong>✅【向人的自由全面发展演进】</strong>高生产力 (${v1}%) 结合高普惠调节 (${v2}%)，使科技红利转化为全民福祉与自由时间！`;
+  }
+
+  diag.className = "diag-box" + (warn ? " warn" : "");
+  diag.innerHTML = msg;
+}
+
+window.answerSbCheck = function(choice) {
+  if (stuSession.sbDone) return;
+  const chk = getCheckpoint();
+  stuSession.sbDone = true;
+  stuSession.sbOk = (choice === chk.ans);
+  const btns = document.querySelectorAll("#sbCheckOpts .opt-btn");
+  btns.forEach(b => b.disabled = true);
+  if (stuSession.sbOk) {
+    btns[choice].classList.add("correct");
+    stuSession.combo++; stuSession.maxCombo = Math.max(stuSession.maxCombo, stuSession.combo);
+  } else {
+    btns[choice].classList.add("wrong"); btns[chk.ans].classList.add("correct");
+    stuSession.combo = 0;
+  }
+  document.getElementById("stuTopCombo").textContent = stuSession.combo;
+  const fb = document.getElementById("sbCheckFb");
+  fb.className = "feedback show " + (stuSession.sbOk ? "ok" : "err");
+  fb.innerHTML = (stuSession.sbOk ? "<strong>✅ 诊断精准 (+20分)！</strong><br>" : "<strong>❌ 诊断偏差</strong><br>") + esc(chk.exp);
+  document.getElementById("toStage2Btn").style.display = "inline-flex";
+};
+
+document.getElementById("toStage2Btn").addEventListener("click", () => {
+  document.getElementById("game-stage-1").style.display = "none";
+  document.getElementById("game-stage-2").style.display = "block";
+  document.getElementById("st1").className = "step-pill done";
+  document.getElementById("st2").className = "step-pill active";
+  renderQuizStage();
+});
+document.getElementById("backToSbBtn").addEventListener("click", () => {
+  document.getElementById("game-stage-2").style.display = "none";
+  document.getElementById("game-stage-1").style.display = "block";
+});
+
+/* ---- Stage 2: Dynamic Quiz ---- */
+function renderQuizStage() {
+  const list = stuSession.qList;
+  const item = list[stuSession.qIdx];
+  const rec = stuSession.qAns[item.id] || { sel: [], sub: false, ok: false };
+  const perPts = Math.round(80 / list.length);
+
+  document.getElementById("quizStageSub").textContent = `共 ${list.length} 题（每题约 ${perPts} 分，答对触发连击激励）`;
+  document.getElementById("qProgTxt").textContent = `${stuSession.qIdx + 1} / ${list.length}`;
+  document.getElementById("qProgBar").style.width = `${((stuSession.qIdx + 1) / list.length) * 100}%`;
+  document.getElementById("qTypeBadge").textContent = item.multi ? "多选题（选完点击提交）" : "单选题";
+  document.getElementById("qTopicBadge").textContent = "考点：" + item.topic;
+
+  const qBox = document.getElementById("qQuoteBox");
+  if (item.quote) { qBox.style.display = "block"; qBox.textContent = item.quote; }
+  else { qBox.style.display = "none"; }
+
+  document.getElementById("qStemText").textContent = `${stuSession.qIdx + 1}. ${item.stem}`;
+
+  const letters = ["A", "B", "C", "D"];
+  document.getElementById("qOptsGrid").innerHTML = item.opts.map((o, i) => {
+    let cls = "opt-btn";
+    if (rec.sub) {
+      if (item.ans.includes(i)) cls += " correct";
+      else if (rec.sel.includes(i)) cls += " wrong";
+    } else if (rec.sel.includes(i)) cls += " selected";
+    return `<button class="${cls}" ${rec.sub ? "disabled" : ""} onclick="pickQuizOpt(${i})"><strong style="color:var(--primary);font-family:var(--mono);">${letters[i]}.</strong><span>${esc(o)}</span></button>`;
+  }).join("");
+
+  document.getElementById("qSubmitMultiBtn").style.display = (item.multi && !rec.sub) ? "inline-flex" : "none";
+
+  const fb = document.getElementById("qFeedbackBox");
+  if (rec.sub) {
+    fb.className = "feedback show " + (rec.ok ? "ok" : "err");
+    fb.innerHTML = (rec.ok ? `<strong>✅ 回答正确！连击 ${stuSession.combo} 🔥</strong><br>` : `<strong>❌ 回答错误（正确答案：${item.ans.map(i => letters[i]).join("、")}）</strong><br>`) + esc(item.exp);
+  } else {
+    fb.className = "feedback"; fb.innerHTML = "";
+  }
+
+  const allDone = list.every(q => stuSession.qAns[q.id] && stuSession.qAns[q.id].sub);
+  document.getElementById("qNextBtn").style.display = (rec.sub && stuSession.qIdx < list.length - 1) ? "inline-flex" : "none";
+  document.getElementById("qFinishBtn").style.display = allDone ? "inline-flex" : "none";
+}
+
+window.pickQuizOpt = function(i) {
+  const item = stuSession.qList[stuSession.qIdx];
+  if (!stuSession.qAns[item.id]) stuSession.qAns[item.id] = { sel: [], sub: false, ok: false };
+  const rec = stuSession.qAns[item.id];
+  if (rec.sub) return;
+  if (item.multi) {
+    if (rec.sel.includes(i)) rec.sel = rec.sel.filter(x => x !== i);
+    else rec.sel.push(i);
+    renderQuizStage();
+  } else {
+    rec.sel = [i];
+    commitQuizOpt(item, rec);
+  }
+};
+
+function commitQuizOpt(item, rec) {
+  rec.sub = true;
+  rec.ok = ([...rec.sel].sort().join(",") === [...item.ans].sort().join(","));
+  if (rec.ok) {
+    stuSession.combo++;
+    stuSession.maxCombo = Math.max(stuSession.maxCombo, stuSession.combo);
+  } else stuSession.combo = 0;
+  document.getElementById("stuTopCombo").textContent = stuSession.combo;
+  renderQuizStage();
+}
+
+document.getElementById("qSubmitMultiBtn").addEventListener("click", () => {
+  const item = stuSession.qList[stuSession.qIdx];
+  const rec = stuSession.qAns[item.id];
+  if (!rec || rec.sel.length === 0) { showToast("请至少选择一个选项"); return; }
+  commitQuizOpt(item, rec);
+});
+document.getElementById("qNextBtn").addEventListener("click", () => {
+  if (stuSession.qIdx < stuSession.qList.length - 1) { stuSession.qIdx++; renderQuizStage(); }
+});
+
+/* ---- Finish & Encode Receipt ---- */
+function encodeReceipt(obj) {
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  let bin = ""; bytes.forEach(b => bin += String.fromCharCode(b));
+  return "MARX_ENG:" + btoa(bin);
+}
+function decodeReceipt(str) {
+  const bin = atob(str.trim().replace(/^MARX_ENG:/, ""));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+function loadRecords() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch { return []; } }
+function saveRecords(arr) { try{localStorage.setItem(STORAGE_KEY,JSON.stringify(arr));}catch{showToast("浏览器禁止本地存储，请复制成绩回执码保存。");} }
+function upsertRecord(rec) {
+  const arr = loadRecords();
+  const idx = arr.findIndex(r => rec.id ? r.id===rec.id : r.sid === rec.sid && r.submittedAt === rec.submittedAt && r.room===rec.room);
+  if (idx >= 0) arr[idx] = rec; else arr.unshift(rec);
+  saveRecords(arr);
+}
+
+
+function buildCloudPayload(rec,questionList,sessionAnswers){
+  return {session_id:rec.id,student_name:rec.name,student_code:rec.sid,course:'马克思主义基本原理',department:lessonConfig.department||'',major:lessonConfig.majorLabel||rec.majorName||'',chapter:KNOWLEDGE[lessonConfig.ch]?.name||rec.chName,knowledge_point:scopeName(),score:rec.score,total_score:100,answers:{student_class:rec.cls,lesson_name:rec.chName,sandbox_correct:!!rec.sbOk,correct_count:rec.okCnt,question_count:rec.totalQ,max_combo:rec.maxCombo,duration_seconds:rec.duration,topics:rec.topics,responses:rec.responses}};
+}
+async function saveScoreToCloud(){
+  const status=document.getElementById('cloudSubmitStatus'), retry=document.getElementById('retryCloudBtn');
+  if(!lastCloudPayload||submitting)return;
+  if(!ONLINE||!recordRoom()){status.textContent='未关联在线课堂；请将回执交给老师，或扫描教师新生成的二维码。';retry.style.display='none';return;}
+  const payload=lastCloudPayload;submitting=true;retry.style.display='none';status.textContent='正在同步成绩至教师看板…';status.style.color='var(--text-sub)';
+  try{
+    const response=await fetch('/api/game-results',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const data=await response.json().catch(()=>({}));if(!response.ok||!data.ok)throw Error(typeof data.detail==='string'?data.detail:'HTTP '+response.status);
+    if(lastCloudPayload!==payload)return;
+    status.textContent=data.storage==='supabase'?'✅ 成绩已同步，教师看板将自动更新。':'✅ 成绩已提交至课堂服务器，教师看板将自动更新（当前成绩暂存于服务器，重启可能丢失）。';status.style.color='var(--emerald)';
+    showToast('成绩已同步至课堂服务器');
+  }catch(e){if(lastCloudPayload===payload){status.textContent='⚠ 同步失败：'+e.message+'。请点击重试或复制回执交给教师。';status.style.color='var(--rose)';retry.style.display='inline-flex';}}
+  finally{submitting=false;}
+}
+document.getElementById('retryCloudBtn').addEventListener('click',saveScoreToCloud);
+
+document.getElementById("qFinishBtn").addEventListener("click", () => {
+  if (!stuSession || stuSession.finished) return;
+  stuSession.finished=true;
+  if (timerId) clearInterval(timerId);
+  const list = stuSession.qList;
+  const okCnt = list.filter(q => stuSession.qAns[q.id] && stuSession.qAns[q.id].ok).length;
+  const qScore = Math.round((okCnt / list.length) * 80);
+  const totalScore = (stuSession.sbOk ? 20 : 0) + qScore;
+
+  const mjObj = MAJORS[lessonConfig.major];
+  const rankIdx = Math.min(4, Math.floor(totalScore / 22));
+  const rankTitle = mjObj.ranks[rankIdx];
+
+  const now = new Date();
+  const timeStr = `${now.getMonth()+1}/${now.getDate()} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+
+  const topics = {};
+  list.forEach(q => {
+    const r = stuSession.qAns[q.id];
+    topics[q.topic] = (topics[q.topic] ?? true) && !!(r && r.ok);
+  });
+
+  const room=recordRoom();
+  const rec = {
+    id: (room||"offline")+"."+randomId(), room,
+    name: stuSession.name,
+    sid: stuSession.sid,
+    cls: stuSession.cls,
+    chName: lessonName(),
+    majorName: lessonConfig.majorLabel || String(lessonConfig.department || "").replace(/学院$/, "") || mjObj.name,
+    score: totalScore,
+    sbOk: stuSession.sbOk,
+    okCnt, totalQ: list.length,
+    maxCombo: stuSession.maxCombo,
+    duration: stuSession.elapsed,
+    submittedAt: timeStr,
+    topics,
+    responses:list.map(q=>({question_id:q.id,topic:q.topic||'',question:q.stem||'',selected:stuSession.qAns[q.id]?.sel||[],correct_answers:q.ans||[],is_correct:!!stuSession.qAns[q.id]?.ok,explanation:q.exp||'',options:q.opts||[]}))
+  };
+
+  lastStuRecord = rec;
+  upsertRecord(rec);
+  // 云端保存失败不会影响本地成绩和原有回执码。
+  lastCloudPayload=buildCloudPayload(rec,list,stuSession.qAns);
+  saveScoreToCloud();
+
+  document.getElementById("resHeaderLine").textContent = `${rec.cls} · ${rec.name} (${rec.sid}) ｜ ${rec.chName} × ${rec.majorName}`;
+  document.getElementById("resTotalScore").textContent = rec.score;
+  document.getElementById("resTitleRank").textContent = rankTitle;
+  document.getElementById("resMaxCombo").textContent = rec.maxCombo + " 🔥";
+  document.getElementById("resDuration").textContent = fmtTime(rec.duration);
+  document.getElementById("stuReceiptArea").value = encodeReceipt(rec);
+  if (isStudentLockedMode) document.getElementById("resGoTeacherBtn").style.display = "none";
+
+  const letters = ["A", "B", "C", "D"];
+  document.getElementById("resDetailCards").innerHTML = list.map((q, i) => {
+    const r = stuSession.qAns[q.id];
+    return `
+      <div style="background:var(--bg-input);border:1px solid ${r.ok ? 'rgba(16,185,129,0.4)' : 'rgba(244,63,94,0.45)'};border-radius:10px;padding:13px;margin-bottom:9px;">
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+          <strong style="color:var(--text-main);font-size:13.5px;">${i+1}. [${esc(q.topic)}] ${esc(q.stem)}</strong>
+          <span class="tag ${r.ok ? 'tag-green' : 'tag-red'}">${r.ok ? '✓ 正确' : '✕ 错误'}</span>
+        </div>
+        <div style="font-size:12.5px;color:var(--text-sub);">你的答案：${r.sel.map(x => letters[x]).join("、")} ｜ 正确答案：<strong style="color:var(--emerald);">${q.ans.map(x => letters[x]).join("、")}</strong></div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">解析：${esc(q.exp)}</div>
+      </div>
+    `;
+  }).join("");
+
+  switchView("view-result");
+  showToast("交卷完成，正在检查同步状态");
+});
+
+document.getElementById("copyStuReceiptBtn").addEventListener("click", () => {
+  const area = document.getElementById("stuReceiptArea");
+  area.select();
+  navigator.clipboard ? navigator.clipboard.writeText(area.value).then(() => showToast("已复制成绩回执码！")) : (document.execCommand("copy"), showToast("已复制成绩回执码！"));
+});
+
+/* ============================================================================
+   6. TEACHER ANALYTICS DASHBOARD
+============================================================================ */
+function renderTeacherDashboard() {
+  const records=dashboardRecords();
+  const all=records.some(r=>!r.demo)?records.filter(r=>!r.demo):records;
+  const rows = filterDashboard(all);
+  teacherRows=rows;
+
+  document.getElementById("tStatCount").textContent = new Set(all.map(r=>r.sid)).size + " 人" + (all.some(r=>r.demo)?"（模拟）":"");
+  if (all.length === 0) {
+    document.getElementById("tStatAvg").textContent = "0.0";
+    document.getElementById("tStatGood").textContent = "0%";
+    document.getElementById("tStatWeak").textContent = "暂无数据";
+    document.getElementById("tTopicChart").innerHTML = '<div style="text-align:center;color:var(--text-sub);padding:18px;">暂无学生作答数据，可点击“生成模拟班级数据”快速预览效果。</div>';
+    document.getElementById("tTableBody").innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--text-sub);padding:22px;">暂无提交记录</td></tr>';
+    return;
+  }
+
+  const avg = (all.reduce((s, r) => s + r.score, 0) / all.length).toFixed(1);
+  const good = Math.round((all.filter(r => r.score >= 80).length / all.length) * 100);
+  document.getElementById("tStatAvg").textContent = avg;
+  document.getElementById("tStatGood").textContent = good + "%";
+
+  // Aggregate topic stats
+  const topicStats = Object.create(null);
+  all.forEach(r => {
+    if (!r.topics) return;
+    const entries=Array.isArray(r.responses)&&r.responses.length?r.responses.map(q=>[q.topic,!!q.is_correct]):Object.entries(r.topics);
+    entries.forEach(([t, ok]) => {
+      if (!topicStats[t]) topicStats[t] = { ok: 0, tot: 0 };
+      topicStats[t].tot++;
+      if (ok) topicStats[t].ok++;
+    });
+  });
+
+  let weakName = "暂无", minPct = 101;
+  const chartHtml = Object.entries(topicStats).map(([t, st]) => {
+    const pct = Math.round((st.ok / st.tot) * 100);
+    if (pct < minPct) { minPct = pct; weakName = `${t} (${pct}%)`; }
+    const col = pct < 60 ? "#f43f5e" : (pct < 80 ? "#f59e0b" : "#10b981");
+    return `
+      <div class="bar-row">
+        <div style="color:${pct < 60 ? '#c62828' : '#26211e'};overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(t)}">${esc(t)}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${col};"></div></div>
+        <div style="font-family:var(--mono);text-align:right;color:${col};font-weight:700;">${pct}%</div>
+      </div>
+    `;
+  }).join("");
+  document.getElementById("tStatWeak").textContent = weakName;
+  document.getElementById("tTopicChart").innerHTML = chartHtml || '<div style="color:var(--text-sub);">无知识点明细</div>';
+
+  document.getElementById("tTableBody").innerHTML = rows.map((r, i) => `
+    <tr>
+      <td style="font-family:var(--mono);color:var(--text-sub);">${esc(r.submittedAt)}</td>
+      <td style="font-family:var(--mono);">${esc(r.sid)}</td>
+      <td style="font-weight:700;color:var(--primary-dark);">${esc(r.name)}${r.demo?"（模拟）":""}</td>
+      <td>${esc(r.cls)}</td>
+      <td><span class="tag tag-blue">${esc(r.chName || "")} · ${esc(r.majorName || "")}</span></td>
+      <td><span class="tag ${r.sbOk ? 'tag-green' : 'tag-red'}">${r.sbOk ? '通过' : '未过'}</span></td>
+      <td style="font-family:var(--mono);font-weight:800;color:${r.score >= 80 ? 'var(--emerald)' : (r.score >= 60 ? 'var(--amber)' : 'var(--rose)')};">${r.score}</td>
+      <td style="font-family:var(--mono);">${fmtTime(r.duration || 0)}</td>
+      <td><button class="btn" style="padding:4px 10px;font-size:12px;" onclick="viewStuDetail(${i})">查看</button></td>
+    </tr>
+  `).join("");
+}
+
+document.getElementById("tSearchInp").addEventListener("input", renderTeacherDashboard);
+
+window.viewStuDetail = function(idx) {
+  const r=teacherRows[idx];
+  if (!r) return;
+  document.getElementById("detailTitle").textContent = `${r.name} (${r.sid}) · 总分 ${r.score}`;
+  document.getElementById("detailBody").innerHTML = `
+    <p style="font-size:13px;color:var(--text-sub);margin-bottom:12px;">
+      班级：${esc(r.cls)} ｜ 课程：${esc(r.chName)} × ${esc(r.majorName)} ｜ 最高连击：${r.maxCombo || 0} 🔥 ｜ 用时：${fmtTime(r.duration || 0)}
+    </p>
+    ${Object.entries(r.topics || {}).map(([t, ok]) => `
+      <div style="display:flex;justify-content:space-between;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin-bottom:8px;">
+        <span style="color:var(--text-main);font-size:13.5px;">${esc(t)}</span>
+        <span class="tag ${ok ? 'tag-green' : 'tag-red'}">${ok ? '✓ 掌握' : '✕ 需巩固'}</span>
+      </div>
+    `).join("")}
+  `;
+  if(Array.isArray(r.responses)&&r.responses.length){
+    document.getElementById('detailBody').innerHTML+=r.responses.map((q,i)=>`<div class="q-card"><strong>${i+1}. ${esc(q.question)}</strong><p style="color:var(--text-sub);font-size:13px;">${q.is_correct?'✓ 正确':'✕ 错误'} ｜ 学生答案：${esc((q.selected||[]).map(x=>q.options?.[x]||String.fromCharCode(65+x)).join('、'))} ｜ 正确答案：${esc((q.correct_answers||[]).map(x=>q.options?.[x]||String.fromCharCode(65+x)).join('、'))}</p><p style="font-size:12px;">${esc(q.explanation)}</p></div>`).join('');
+  }
+  openModal("detailModal");
+};
+
+document.getElementById("doImportBtn").addEventListener("click", () => {
+  const lines = document.getElementById("importArea").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  let ok = 0, bad = 0;
+  lines.forEach(l => {
+    try {
+      const r = decodeReceipt(l);
+      if (r && typeof r.name==="string" && typeof r.sid==="string" && Number.isFinite(r.score) && (!r.room || r.room===recordRoom())) { upsertRecord({...r,room:recordRoom()}); ok++; } else bad++;
+    } catch { bad++; }
+  });
+  renderTeacherDashboard();
+  document.getElementById("importMsg").textContent = `成功导入 ${ok} 条${bad ? `，无效 ${bad} 条` : ""}`;
+});
+
+document.getElementById("genDemoBtn").addEventListener("click", () => {
+  const chObj = CHAPTERS[lessonConfig.ch];
+  const mjObj = MAJORS[lessonConfig.major];
+  const pool = buildLessonQuestions();
+  const names = [
+    ["林宇航", "20240101"], ["陈思琪", "20240106"], ["王昊天", "20240112"],
+    ["赵子涵", "20240119"], ["周毅然", "20240125"], ["刘嘉诚", "20240131"]
+  ];
+  names.forEach(([n, sid], i) => {
+    const topics = {};
+    let okCnt = 0;
+    pool.forEach((q, qi) => {
+      const ok = Math.random() < (qi === 2 || qi === 5 ? 0.45 : 0.84);
+      if (ok) okCnt++;
+      topics[q.topic] = (topics[q.topic] ?? true) && ok;
+    });
+    const sbOk = Math.random() < 0.85;
+    upsertRecord({
+      room:recordRoom(), demo:true, name: n, sid, cls: mjObj.name.slice(0, 2) + "241班",
+      chName: lessonName(), majorName: lessonConfig.majorLabel || String(lessonConfig.department || "").replace(/学院$/, "") || mjObj.name,
+      score: (sbOk ? 20 : 0) + Math.round((okCnt / pool.length) * 80),
+      sbOk, okCnt, totalQ: pool.length,
+      maxCombo: 2 + Math.floor(Math.random() * 5),
+      duration: 140 + Math.floor(Math.random() * 190),
+      submittedAt: "12/14 15:" + String(10 + i * 3).padStart(2, "0"),
+      topics
+    });
+  });
+  renderTeacherDashboard();
+  showToast(`已生成 6 名${mjObj.name}学生的模拟课堂数据！`);
+});
+
+document.getElementById("clearAllBtn").addEventListener("click", () => {
+  if (confirm("仅清空本课堂的本地记录（云端成绩不会删除），确定吗？")) {
+    saveRecords(loadRecords().filter(r=>r.room!==recordRoom())); renderTeacherDashboard(); showToast("已清空本地记录");
+  }
+});
+
+document.getElementById("exportCsvBtn").addEventListener("click", () => {
+  const records=dashboardRecords();
+  const all=records.some(r=>!r.demo)?records.filter(r=>!r.demo):records;
+  if (!all.length) { showToast("暂无数据可导出"); return; }
+  const headers = ["提交时间", "学号", "姓名", "班级", "章节", "专业", "第一关通过", "正确题数", "总分", "用时(秒)"];
+  const rows = all.map(r => [r.submittedAt, `="${r.sid}"`, r.name, r.cls, r.chName, r.majorName, r.sbOk ? "是" : "否", `${r.okCnt}/${r.totalQ}`, r.score, r.duration]);
+  const csv = "\uFEFF" + [headers, ...rows].map(row => row.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+  a.download = "马原工科课堂_学情成绩单.csv";
+  a.click();
+  showToast("已导出 Excel(CSV) 成绩单！");
+});
+
+window.addEventListener("storage", (e) => {
+  if (e.key === STORAGE_KEY && document.getElementById("view-teacher").classList.contains("active")) {
+    renderTeacherDashboard();
+  }
+});
+
+
+// Receive the single shared lesson configuration from the parent teaching platform.
+window.addEventListener("message", (event) => {
+  if (event.origin !== location.origin || !event.data || event.data.type !== "THEORY_CLASS_CONFIG") return;
+  const c = event.data.config || {};
+  if (c.ch && KNOWLEDGE[c.ch]) lessonConfig.ch = c.ch;
+  if (c.sec && KNOWLEDGE[lessonConfig.ch].sections.some(x => x.id === c.sec)) lessonConfig.sec = c.sec; else lessonConfig.sec = "";
+  if (c.kp && POINT_INDEX[c.kp] && POINT_INDEX[c.kp].ch === lessonConfig.ch) { lessonConfig.kp = c.kp; lessonConfig.sec = POINT_INDEX[c.kp].section; } else lessonConfig.kp = "";
+  const d = String(c.department || "");
+  lessonConfig.department = d; lessonConfig.majorLabel = String(c.major || "");
+  // Keep the closest existing game scenario family for the question templates.
+  const v = d + " " + lessonConfig.majorLabel;
+  lessonConfig.major = /计算机|软件|网络安全|网络空间|人工智能/.test(v) ? "cs" : /电子信息|电子|通信|集成电路|电气|能源|动力|自动化/.test(v) ? "ee" : /土木|交通|建筑|车辆/.test(v) ? "civil" : "mech";
+  lessonConfig.focus = c.focus === "classic" ? "classic" : c.focus === "exam" ? "exam" : "sandbox";
+  lessonConfig.focusLabel = c.focusLabel || "沙盘";
+  lessonConfig.note = String(c.requirements || "");
+  if (document.getElementById("inpTeacherNote")) document.getElementById("inpTeacherNote").value = lessonConfig.note;
+  syncKnowledgePicker();
+  updateStudioOutput();
+});
+
+/* ============================================================================
+   7. BOOTSTRAP & URL PARAMETER ROUTING (FOR QR SCAN ENTRY)
+============================================================================ */
+(function boot() {
+  initBaseUrl();
+  const params = new URLSearchParams(location.search);
+  isStudentLockedMode=params.get("mode")==="student";
+  studentRoom=/^[0-9a-f]{32}$/.test(params.get("room")||"")?params.get("room"):"";
+  if (params.get("embed") === "1") { document.body.classList.add("embedded-mode"); }
+  if (params.get("ch") && KNOWLEDGE[params.get("ch")]) lessonConfig.ch = params.get("ch");
+  if(params.get('ch')==='ch57')lessonConfig.ch='ch5';
+  if(KNOWLEDGE[lessonConfig.ch].sections.some(s=>s.id===params.get('sec')))lessonConfig.sec=params.get('sec');
+  const p=POINT_INDEX[params.get('kp')];if(p&&p.ch===lessonConfig.ch){lessonConfig.sec=p.section;lessonConfig.kp=p.id;}
+  if (params.get("major") && MAJORS[params.get("major")]) lessonConfig.major = params.get("major");
+  if (params.get("dept")) lessonConfig.department = params.get("dept");
+  if (params.get("majorLabel")) lessonConfig.majorLabel = params.get("majorLabel");
+  if (params.get("focus") && ["sandbox", "classic", "exam"].includes(params.get("focus"))) lessonConfig.focus = params.get("focus");
+  if (params.get("note")) {
+    lessonConfig.note = params.get("note");
+    document.getElementById("inpTeacherNote").value = lessonConfig.note;
+  }
+  if (params.get("cq")) {
+    let parts;try{parts=JSON.parse(params.get('cq'));}catch{parts=params.get('cq').split('|');}
+    if(Array.isArray(parts)&&parts.length>=3){lessonConfig.customQ={stem:String(parts[0]),optA:String(parts[1]),optB:String(parts[2])};document.getElementById('customQStem').value=lessonConfig.customQ.stem;document.getElementById('customOptA').value=lessonConfig.customQ.optA;document.getElementById('customOptB').value=lessonConfig.customQ.optB;}
+  }
+
+  // Sync the remaining studio controls. The major is inherited from the main page;
+  // only the teaching-focus chips remain selectable in this game module.
+  syncKnowledgePicker();
+  document.querySelectorAll("#focusChips .chip").forEach(c => {
+    c.classList.toggle("active", c.dataset.val === lessonConfig.focus);
+  });
+
+  updateStudioOutput();
+
+  // If student scanned QR code (?mode=student), lock directly into student sign-in view!
+  if (params.get("mode") === "student") {
+    isStudentLockedMode = true;
+    document.getElementById("topNavPills").style.display = "none";
+    openStudentEntry();
+    if(!studentRoom)document.getElementById("signInNote").textContent+="（此链接未关联课堂，建议扫描教师新生成的二维码。）";
+  }else{createClassroom();}
+})();
+
+// Report content height to parent page when embedded in iframe
+if (window.parent !== window && new URLSearchParams(location.search).get("embed") === "1") {
+  const reportHeight = () => {
+    window.parent.postMessage({ type: "GAME_FRAME_HEIGHT", height: document.documentElement.scrollHeight }, location.origin);
+  };
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(reportHeight).observe(document.body);
+  }
+  window.addEventListener("load", reportHeight);
+  setTimeout(reportHeight, 300);
+}
+</script>
+</body>
+
+</html>
